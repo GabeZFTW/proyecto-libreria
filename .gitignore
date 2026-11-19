@@ -1,0 +1,37 @@
+# Archivos generados por .NET y Visual Studio
+**/bin/
+**/obj/
+.vs/
+**/.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+**/TestResults/
+*.trx
+
+# Configuracion local y secretos
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+**/appsettings.*.Local.json
+secrets.json
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Preferencias y archivos temporales
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+~$*
+*.tmp
+
+# Copias comprimidas de la entrega
+*.zip
+*.rar
