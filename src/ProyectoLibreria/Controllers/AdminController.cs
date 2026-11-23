@@ -113,7 +113,7 @@ namespace ProyectoLibreria.Controllers
 
                     if (string.IsNullOrWhiteSpace(libro.ImagenUrl))
                     {
-                        libro.ImagenUrl = imagenOriginal;
+                        libro.ImagenUrl = imagenOriginal ?? string.Empty;
                     }
                 }
 
