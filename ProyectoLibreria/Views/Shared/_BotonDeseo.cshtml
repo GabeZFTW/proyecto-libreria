@@ -1,0 +1,19 @@
+@model (int LibroId, bool Guardado, string Retorno)
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form asp-controller="Perfil" asp-action="CambiarDeseo" method="post" class="mt-2">
+        <input type="hidden" name="libroId" value="@Model.LibroId" />
+        <input type="hidden" name="guardar" value="@(!Model.Guardado ? "true" : "false")" />
+        <input type="hidden" name="retorno" value="@Model.Retorno" />
+        <button class="btn btn-outline-secondary btn-sm w-100" type="submit">
+            <i class="bi @(Model.Guardado ? "bi-heart-fill" : "bi-heart") me-1" aria-hidden="true"></i>
+            @(Model.Guardado ? "Quitar de mis deseos" : "Guardar en mis deseos")
+        </button>
+    </form>
+}
+else
+{
+    <a class="btn btn-outline-secondary btn-sm w-100 mt-2" asp-controller="Cuenta" asp-action="Login"
+       asp-route-returnUrl="@Model.Retorno"><i class="bi bi-heart me-1" aria-hidden="true"></i> Guardar en mis deseos</a>
+}

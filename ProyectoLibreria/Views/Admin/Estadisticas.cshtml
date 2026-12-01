@@ -1,0 +1,62 @@
+@model ProyectoLibreria.Models.ViewModels.EstadisticasViewModel
+
+@{
+    ViewData["Title"] = "Estadísticas de la librería";
+}
+
+<div class="py-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <h1 class="h2 mb-0">Estadísticas de la librería</h1>
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver al panel</a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-lg-2 g-3">
+        <div class="col">
+            <section class="card card-body h-100" aria-labelledby="libros-comprados">
+                <h2 id="libros-comprados" class="h5">Libros comprados</h2>
+                <p class="text-muted small">Compras registradas por título.</p>
+                <partial name="_EstadisticasLibros" model='(Model.LibrosComprados, "Compras", "Todavía no hay compras registradas.")' />
+            </section>
+        </div>
+        <div class="col">
+            <section class="card card-body h-100" aria-labelledby="generos-comprados">
+                <h2 id="generos-comprados" class="h5">Géneros con más compras</h2>
+                <p class="text-muted small">Compras agrupadas por el género actual de cada libro.</p>
+                @if (Model.GenerosComprados.Count == 0)
+                {
+                    <p class="text-muted mb-0">Todavía no hay compras para agrupar por género.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0" aria-labelledby="generos-comprados">
+                            <thead>
+                                <tr><th scope="col">Género</th><th scope="col" class="text-end">Compras</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var genero in Model.GenerosComprados)
+                                {
+                                    <tr><td>@genero.Nombre</td><td class="text-end">@genero.Compras</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        </div>
+        <div class="col">
+            <section class="card card-body h-100" aria-labelledby="libros-deseados">
+                <h2 id="libros-deseados" class="h5">Libros más deseados</h2>
+                <p class="text-muted small">Lectores que tienen cada título en su lista de deseos.</p>
+                <partial name="_EstadisticasLibros" model='(Model.LibrosDeseados, "Listas de deseos", "Todavía no hay libros guardados.")' />
+            </section>
+        </div>
+        <div class="col">
+            <section class="card card-body h-100" aria-labelledby="libros-vistos">
+                <h2 id="libros-vistos" class="h5">Libros más vistos sin compras</h2>
+                <p class="text-muted small">Aperturas de la ficha desde esta actualización, entre títulos sin compras registradas. Se cuentan las visitas repetidas y se excluyen las del administrador.</p>
+                <partial name="_EstadisticasLibros" model='(Model.LibrosVistosSinCompras, "Visitas", "Todavía no hay visitas registradas para títulos sin compras.")' />
+            </section>
+        </div>
+    </div>
+</div>

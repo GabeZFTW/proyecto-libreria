@@ -1,0 +1,29 @@
+@model ProyectoLibreria.Models.ViewModels.PerfilViewModel
+@{
+    var retorno = Url.Action("Index", "Perfil", new { seccion = Model.Seccion })!;
+}
+
+<section id="deseos" aria-labelledby="deseos-titulo">
+    <h2 class="h4" id="deseos-titulo">Lista de deseos</h2>
+    @if (Model.Deseos.Count == 0)
+    {
+        <p class="text-muted">Aún no guardaste libros. <a asp-controller="Libros" asp-action="Index">Explora el catálogo</a>.</p>
+    }
+    else
+    {
+        <ul class="list-group">
+            @foreach (var libro in Model.Deseos)
+            {
+                <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div>
+                        <a asp-controller="Libros" asp-action="Detalles" asp-route-id="@libro.Id" class="fw-semibold">@libro.Titulo</a>
+                        <span class="d-block small @(libro.Stock > 0 ? "text-success" : "text-muted")">
+                            @(libro.Stock > 0 ? "Disponible para compra o alquiler" : "Agotado")
+                        </span>
+                    </div>
+                    <partial name="_BotonDeseo" model="(libro.Id, true, retorno)" />
+                </li>
+            }
+        </ul>
+    }
+</section>

@@ -1,0 +1,67 @@
+@model ProyectoLibreria.Models.ViewModels.LibroDetalleViewModel
+
+<section id="resenas" class="my-5" aria-labelledby="resenas-titulo">
+    <h2 id="resenas-titulo">Reseñas de lectores</h2>
+    @if (Model.Resenas.Count > 0)
+    {
+        <p class="fs-5"><strong>@Model.Resenas.Average(r => r.Calificacion).ToString("0.0") de 5</strong>
+            <span class="text-muted">· @Model.Resenas.Count @(Model.Resenas.Count == 1 ? "reseña" : "reseñas")</span>
+        </p>
+    }
+    else
+    {
+        <p class="text-muted">Este libro aún no tiene reseñas.</p>
+    }
+    @if (TempData["ResenaError"] is string error)
+    {
+        <div class="alert alert-warning" role="alert">@error</div>
+    }
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="card card-body mb-4">
+            <h3 class="h5">@(Model.MiResena is null ? "Escribe una reseña" : "Edita tu reseña")</h3>
+            <form asp-controller="Resenas" asp-action="Guardar" method="post">
+                <input type="hidden" name="libroId" value="@Model.Libro.Id" />
+                <input type="hidden" name="editar" value="@(Model.MiResena is null ? "false" : "true")" />
+                <label class="form-label" for="calificacion">Calificación</label>
+                <select name="calificacion" id="calificacion" class="form-select w-auto mb-3" required>
+                    <option value="">Selecciona las estrellas</option>
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <option value="@i" selected="@(Model.MiResena?.Calificacion == i)">
+                            @i @(i == 1 ? "estrella" : "estrellas")
+                        </option>
+                    }
+                </select>
+                <label class="form-label" for="comentario">Comentario</label>
+                <textarea name="comentario" id="comentario" class="form-control mb-3" rows="3" maxlength="1000"
+                          required>@Model.MiResena?.Comentario</textarea>
+                <button type="submit" class="btn btn-primary">@(Model.MiResena is null ? "Publicar reseña" : "Guardar cambios")</button>
+            </form>
+            @if (Model.MiResena != null)
+            {
+                <form asp-controller="Resenas" asp-action="Eliminar" method="post" class="mt-2">
+                    <input type="hidden" name="libroId" value="@Model.Libro.Id" />
+                    <button type="submit" class="btn btn-outline-danger">Eliminar mi reseña</button>
+                </form>
+            }
+        </div>
+    }
+    else
+    {
+        <p><a asp-controller="Cuenta" asp-action="Login"
+              asp-route-returnUrl="@(Url.Action("Detalles", "Libros", new { id = Model.Libro.Id }) + "#resenas")">Inicia sesión</a> para publicar una reseña.</p>
+    }
+    @foreach (var resena in Model.Resenas)
+    {
+        <article class="border-top py-3">
+            <h3 class="h6 mb-1">@resena.Nombre</h3>
+            <div class="mb-2">
+                <span class="text-warning" aria-hidden="true">@(new string('★', resena.Calificacion) + new string('☆', 5 - resena.Calificacion))</span>
+                <span class="visually-hidden">@resena.Calificacion de 5 estrellas</span>
+                <small class="text-muted ms-1">@resena.ActualizadaUtc.ToString("dd/MM/yyyy")</small>
+            </div>
+            <p class="text-break mb-0" style="white-space: pre-wrap;">@resena.Comentario</p>
+        </article>
+    }
+</section>

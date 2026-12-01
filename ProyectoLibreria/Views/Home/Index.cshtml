@@ -1,0 +1,243 @@
+@model IEnumerable<ProyectoLibreria.Models.Libro>
+
+@{
+    ViewData["Title"] = "Inicio";
+    var guardados = ViewBag.LibrosGuardados as HashSet<int>;
+    var retorno = Context.Request.Path.ToString() + Context.Request.QueryString.ToString();
+}
+
+<div class="container my-4">
+
+    <!-- Hero Banner -->
+    <div class="p-5 mb-4 bg-primary text-white rounded-3 text-center shadow-sm">
+        <h1 class="display-5 fw-bold">Biblioteca Digital</h1>
+        <p class="fs-4">Explora, compra o renta tus libros favoritos al mejor precio.</p>
+    </div>
+
+
+    <div class="alert alert-primary d-flex flex-wrap gap-3 align-items-center justify-content-between" role="region" aria-label="Recomendador">
+        <div><strong><i class="bi bi-stars"></i> ¿No sabes qué leer?</strong><div>Elige género, presupuesto y compra o alquiler para descubrir opciones disponibles.</div></div>
+        <a class="btn btn-primary" asp-controller="Asistente" asp-action="Index">Descubrir mi libro</a>
+    </div>
+
+    <!-- BUSCADOR -->
+    <div class="row mb-3">
+        <div class="col-md-8 mx-auto">
+            <div class="input-group">
+                <input type="text"
+                       id="searchInput"
+                       class="form-control form-control-lg"
+                       placeholder="Buscar por título o autor..."
+                       onkeyup="filterBooks()">
+
+                <button class="btn btn-primary"
+                        type="button"
+                        onclick="filterBooks()">
+                    <i class="bi bi-search"></i> Buscar
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- FILTRO POR CATEGORÍA -->
+    <div class="row mb-4">
+        <div class="col-md-8 mx-auto">
+
+            <label for="categoryFilter" class="form-label fw-semibold">
+                Filtrar por categoría
+            </label>
+
+            <select id="categoryFilter"
+                    class="form-select form-select-lg"
+                    onchange="filterBooks()">
+
+                <option value="">Todas las categorías</option>
+
+                @foreach (var categoria in Model
+                                .Where(l => l.Categoria != null)
+                                .Select(l => l.Categoria!)
+                                .GroupBy(c => c.Id)
+                                .Select(g => g.First())
+                                .OrderBy(c => c.Nombre))
+                {
+                    <option value="@categoria.Id">
+                        @categoria.Nombre
+                    </option>
+                }
+
+            </select>
+
+        </div>
+    </div>
+
+
+    <!-- Catálogo de Libros -->
+    <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4"
+         id="bookGrid">
+
+        @foreach (var item in Model)
+        {
+            <div class="col book-card"
+                 data-title="@item.Titulo.ToLower()"
+                 data-author="@item.Autor.ToLower()"
+                 data-category="@(item.CategoriaId?.ToString() ?? "")">
+
+                <div class="card h-100 shadow-sm border-0 position-relative">
+
+                    @if (item.Stock > 0)
+                    {
+                        <span class="position-absolute top-0 end-0 badge bg-success m-2">
+                            Stock: @item.Stock
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="position-absolute top-0 end-0 badge bg-danger m-2">
+                            Agotado
+                        </span>
+                    }
+
+
+                    <img src="@item.ImagenUrl"
+                         class="card-img-top p-3 rounded"
+                         style="height: 320px; object-fit: contain;"
+                         alt="@item.Titulo">
+
+
+                    <div class="card-body d-flex flex-column">
+
+                        <h6 class="card-title fw-bold mb-1">
+                            @item.Titulo
+                        </h6>
+
+                        <p class="text-muted small mb-2">
+                            @item.Autor
+                        </p>
+
+
+                        <!-- CATEGORÍA DEL LIBRO -->
+                        @if (item.Categoria != null)
+                        {
+                            <div class="mb-3">
+                                <span class="badge bg-secondary">
+                                    @item.Categoria.Nombre
+                                </span>
+                            </div>
+                        }
+
+
+                        <div class="bg-light p-2 rounded d-flex justify-content-between mb-3 text-center">
+
+                            <div>
+                                <span class="d-block text-muted extra-small">
+                                    Comprar
+                                </span>
+
+                                <strong class="text-success">
+                                    S/ @item.PrecioCompra.ToString("F2")
+                                </strong>
+                            </div>
+
+
+                            <div class="border-start ps-2">
+
+                                <span class="d-block text-muted extra-small">
+                                    Rentar
+                                </span>
+
+                                <strong class="text-info">
+                                    S/ @item.PrecioRenta.ToString("F2")
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="mt-auto">
+
+                            <a asp-controller="Libros"
+                               asp-action="Detalles"
+                               asp-route-id="@item.Id"
+                               class="btn btn-outline-primary w-100">
+
+                                Ver Opciones
+
+                            </a>
+                            <partial name="_BotonDeseo" model="(item.Id, guardados?.Contains(item.Id) == true, retorno)" />
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+
+<script>
+
+    function filterBooks() {
+
+        // Obtener texto del buscador
+        let input = document
+            .getElementById('searchInput')
+            .value
+            .toLowerCase()
+            .trim();
+
+        // Obtener categoría seleccionada
+        let category = document
+            .getElementById('categoryFilter')
+            .value;
+
+        // Obtener todas las tarjetas
+        let cards = document.getElementsByClassName('book-card');
+
+
+        for (let i = 0; i < cards.length; i++) {
+
+            let title = cards[i]
+                .getAttribute('data-title') || '';
+
+            let author = cards[i]
+                .getAttribute('data-author') || '';
+
+            let bookCategory = cards[i]
+                .getAttribute('data-category') || '';
+
+
+            // Buscar por título o autor
+            let matchesSearch =
+                title.includes(input) ||
+                author.includes(input);
+
+
+            // Buscar por categoría
+            let matchesCategory =
+                category === '' ||
+                bookCategory === category;
+
+
+            // Mostrar solamente si cumple ambos filtros
+            if (matchesSearch && matchesCategory) {
+
+                cards[i].style.display = "";
+
+            } else {
+
+                cards[i].style.display = "none";
+
+            }
+
+        }
+
+    }
+
+</script>

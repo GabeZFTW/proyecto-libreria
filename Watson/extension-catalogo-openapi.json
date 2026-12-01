@@ -1,0 +1,439 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API pública del catálogo - Librería Cibertec",
+    "description": "Extensión de solo lectura para recomendaciones y preguntas sobre libros mediante IBM watsonx Assistant.",
+    "version": "1.1.0"
+  },
+  "servers": [
+    {
+      "url": "https://TU-SERVIDOR-PUBLICO.example",
+      "description": "REEMPLAZAR por la dirección HTTPS de la aplicación; no usar localhost"
+    }
+  ],
+  "paths": {
+    "/api/watson/catalogo/categorias": {
+      "get": {
+        "summary": "Listar categorías de libros",
+        "operationId": "listarCategorias",
+        "responses": {
+          "200": {
+            "description": "Categorías",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "cantidad": {
+                      "type": "integer"
+                    },
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "categorias": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Categoria"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido"
+          }
+        },
+        "security": [
+          {
+            "CatalogApiToken": []
+          }
+        ]
+      }
+    },
+    "/api/watson/catalogo/libros": {
+      "get": {
+        "summary": "Consultar libros, autor, precio y disponibilidad",
+        "description": "Consultar libros, autor, precio y disponibilidad",
+        "operationId": "consultarLibros",
+        "parameters": [
+          {
+            "name": "texto",
+            "in": "query",
+            "required": false,
+            "description": "Palabra buscada en título, autor o descripción.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "categoria",
+            "in": "query",
+            "required": false,
+            "description": "Nombre del género (por ejemplo, Terror, Fantasía, Ciencia Ficción); útil para el chat. Alternativa a categoriaId.",
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            }
+          },
+          {
+            "name": "categoriaId",
+            "in": "query",
+            "required": false,
+            "description": "Identificador de género/categoría; consultar categorías para conocer sus IDs.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "required": false,
+            "description": "Tipo de operación que desea el cliente.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "compra",
+                "alquiler"
+              ],
+              "default": "alquiler"
+            }
+          },
+          {
+            "name": "presupuesto",
+            "in": "query",
+            "required": false,
+            "description": "Presupuesto máximo en soles peruanos para una compra o un alquiler.",
+            "schema": {
+              "type": "number",
+              "format": "double",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "disponibles",
+            "in": "query",
+            "required": false,
+            "description": "Filtrar solamente libros con stock superior a cero.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "description": "Cantidad máxima de resultados, entre 1 y 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "default": 5
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Datos consultados de MySQL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "cantidad": {
+                      "type": "integer"
+                    },
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "libros": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Libro"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token de extensión inválido"
+          },
+          "429": {
+            "description": "Límite de consultas excedido"
+          }
+        },
+        "security": [
+          {
+            "CatalogApiToken": []
+          }
+        ]
+      }
+    },
+    "/api/watson/catalogo/recomendar": {
+      "get": {
+        "summary": "Recomendar libros según género, interés, tipo y presupuesto",
+        "description": "Recomendar libros según género, interés, tipo y presupuesto",
+        "operationId": "recomendarLibros",
+        "parameters": [
+          {
+            "name": "categoriaId",
+            "in": "query",
+            "required": false,
+            "description": "Identificador de género/categoría; consultar categorías para conocer sus IDs.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "categoria",
+            "in": "query",
+            "required": false,
+            "description": "Nombre del género (por ejemplo, Terror, Fantasía, Ciencia Ficción); útil para el chat. Alternativa a categoriaId.",
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            }
+          },
+          {
+            "name": "interes",
+            "in": "query",
+            "required": false,
+            "description": "Interés, autor, título o temática elegido por cliente.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "required": false,
+            "description": "Tipo de operación que desea el cliente.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "compra",
+                "alquiler"
+              ],
+              "default": "alquiler"
+            }
+          },
+          {
+            "name": "presupuesto",
+            "in": "query",
+            "required": false,
+            "description": "Presupuesto máximo en soles peruanos para una compra o un alquiler.",
+            "schema": {
+              "type": "number",
+              "format": "double",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "description": "Cantidad máxima de resultados, entre 1 y 10.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "default": 5
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Datos consultados de MySQL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "cantidad": {
+                      "type": "integer"
+                    },
+                    "mensaje": {
+                      "type": "string"
+                    },
+                    "recomendaciones": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Libro"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token de extensión inválido"
+          },
+          "429": {
+            "description": "Límite de consultas excedido"
+          }
+        },
+        "security": [
+          {
+            "CatalogApiToken": []
+          }
+        ]
+      }
+    },
+    "/api/watson/catalogo/disponibilidad": {
+      "get": {
+        "summary": "Consultar disponibilidad actual de un título",
+        "description": "Busca por título en el catálogo, incluyendo libros agotados. Compra y alquiler comparten las existencias.",
+        "operationId": "consultarDisponibilidad",
+        "parameters": [
+          {
+            "name": "titulo",
+            "in": "query",
+            "required": true,
+            "description": "Título completo o parcial del libro.",
+            "schema": { "type": "string", "maxLength": 150 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Coincidencias y disponibilidad en el catálogo actual",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "cantidad": { "type": "integer" },
+                    "mensaje": { "type": "string" },
+                    "libros": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "titulo": { "type": "string" },
+                          "autor": { "type": "string" },
+                          "stock": { "type": "integer" },
+                          "disponibleCompra": { "type": "boolean" },
+                          "disponibleAlquiler": { "type": "boolean" },
+                          "enlace": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Título requerido o demasiado largo" },
+          "401": { "description": "Token de extensión inválido" },
+          "429": { "description": "Límite de consultas excedido" }
+        },
+        "security": [{ "CatalogApiToken": [] }]
+      }
+    },
+    "/api/watson/catalogo/politicas": {
+      "get": {
+        "summary": "Consultar condiciones de compra y alquiler",
+        "operationId": "consultarPoliticas",
+        "responses": {
+          "200": {
+            "description": "Reglas verificadas del prototipo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "plazoAlquilerDias": {
+                      "type": "integer"
+                    },
+                    "pagosEnLinea": {
+                      "type": "boolean"
+                    },
+                    "boletaElectronicaSunat": {
+                      "type": "boolean"
+                    },
+                    "mensaje": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido"
+          }
+        },
+        "security": [
+          {
+            "CatalogApiToken": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "CatalogApiToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Libreria-Token"
+      }
+    },
+    "schemas": {
+      "Libro": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "autor": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "precioCompra": {
+            "type": "number",
+            "format": "double"
+          },
+          "precioAlquiler": {
+            "type": "number",
+            "format": "double"
+          },
+          "stock": {
+            "type": "integer"
+          },
+          "disponible": {
+            "type": "boolean"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "enlace": {
+            "type": "string"
+          }
+        }
+      },
+      "Categoria": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "nombre": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Ayuda de la librería";
+}
+
+<div class="py-4">
+    <h1>Ayuda de la librería</h1>
+    <form asp-controller="Libros" asp-action="Index" method="get" class="my-4">
+        <label for="buscar-ayuda" class="form-label">Busca un libro por título o autor</label>
+        <div class="input-group">
+            <input class="form-control" id="buscar-ayuda" name="buscar" maxlength="100" required />
+            <button type="submit" class="btn btn-primary">Buscar en el catálogo</button>
+        </div>
+    </form>
+    <div class="card card-body">
+        <h2 class="h4">Cómo comprar o alquilar</h2>
+        <ol class="mb-2">
+            <li>Abre la ficha del libro. Allí verás los precios y los ejemplares disponibles.</li>
+            <li>Inicia sesión y elige <strong>Comprar</strong> o <strong>Rentar</strong>. Si está agotado, puedes solicitar un aviso.</li>
+            <li>Consulta el recibo y la fecha de devolución de tus alquileres en <strong>Mi perfil</strong>.</li>
+        </ol>
+    </div>
+</div>

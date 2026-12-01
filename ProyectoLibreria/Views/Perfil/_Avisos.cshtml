@@ -1,0 +1,50 @@
+@model ProyectoLibreria.Models.ViewModels.PerfilViewModel
+
+<section id="avisos" aria-labelledby="avisos-titulo">
+    <h2 class="h4" id="avisos-titulo">Avisos de disponibilidad</h2>
+    @if (Model.Avisos.Count == 0)
+    {
+        <p class="text-muted">Puedes pedir un aviso desde la ficha de un libro agotado.</p>
+    }
+    else
+    {
+        <ul class="list-group">
+            @foreach (var aviso in Model.Avisos)
+            {
+                var nuevo = aviso.NotificadoUtc != null && aviso.LeidoUtc == null;
+                <li class="list-group-item @(nuevo ? "list-group-item-primary" : "")">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div>
+                            <a asp-controller="Libros" asp-action="Detalles" asp-route-id="@aviso.LibroId"
+                               class="fw-semibold">@aviso.Libro.Titulo</a>
+                            <span class="badge text-bg-light">@aviso.Modalidad</span>
+                            @if (nuevo)
+                            {
+                                <span class="badge text-bg-primary">Nuevo</span>
+                            }
+                            @if (aviso.NotificadoUtc is DateTime fecha)
+                            {
+                                <p class="mb-0 small">Volvió a estar disponible para @aviso.Modalidad.ToLowerInvariant() el @fecha.ToString("dd/MM/yyyy") (UTC).</p>
+                                <p class="mb-0 small">Ahora: @(aviso.Libro.Stock > 0 ? "disponible" : "agotado").</p>
+                            }
+                            else
+                            {
+                                <p class="mb-0 small">En espera de disponibilidad.</p>
+                            }
+                        </div>
+                        @if (aviso.NotificadoUtc == null || nuevo)
+                        {
+                            <form asp-action="@(nuevo ? "LeerAviso" : "CancelarAviso")" method="post">
+                                <input type="hidden" name="libroId" value="@aviso.LibroId" />
+                                <input type="hidden" name="modalidad" value="@aviso.Modalidad" />
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">
+                                    @(nuevo ? "Marcar como leído" : "Cancelar aviso")
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</section>

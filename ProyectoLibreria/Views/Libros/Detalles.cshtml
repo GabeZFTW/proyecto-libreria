@@ -1,0 +1,122 @@
+@model ProyectoLibreria.Models.ViewModels.LibroDetalleViewModel
+
+@{
+    var libro = Model.Libro;
+    ViewData["Title"] = libro.Titulo;
+    var retorno = Url.Action("Detalles", "Libros", new { id = libro.Id })!;
+}
+
+<div class="container my-5">
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-warning" role="alert">@TempData["Error"]</div>
+    }
+    @if (TempData["LectorMensaje"] is string mensaje)
+    {
+        <div class="alert alert-info" role="status">@mensaje</div>
+    }
+    <p class="text-muted small">Las operaciones quedan registradas como solicitudes internas; el prototipo no procesa pagos en línea.</p>
+
+    <a asp-action="Index" class="btn btn-outline-secondary mb-4">
+        <i class="bi bi-arrow-left"></i> Volver al Catálogo
+    </a>
+
+    <div class="card shadow-lg p-4">
+        <div class="row g-4">
+            <!-- Imagen del libro -->
+            <div class="col-md-4 text-center">
+                <img src="@libro.ImagenUrl"
+                     class="img-fluid rounded shadow"
+                     style="max-height: 400px; object-fit: contain;"
+                     alt="@libro.Titulo"
+                     onerror="this.onerror=null; this.src='https://via.placeholder.com/300x400?text=Sin+Imagen';" />
+            </div>
+
+            <!-- Detalles del libro -->
+            <div class="col-md-8 d-flex flex-column justify-content-between">
+                <div>
+                    <span class="badge bg-primary mb-2">@(libro.Categoria?.Nombre ?? "General")</span>
+                    <h1 class="display-6 fw-bold">@libro.Titulo</h1>
+                    <h5 class="text-muted mb-3">Autor: @libro.Autor</h5>
+
+                    <p class="mt-3 fs-5">
+                        <strong>Descripción:</strong><br />
+                        @(string.IsNullOrWhiteSpace(libro.Descripcion) ? "Sin descripción disponible." : libro.Descripcion)
+                    </p>
+
+                    <div class="mt-3">
+                        <span class="badge fs-6 @(libro.Stock > 0 ? "bg-success" : "bg-danger")">
+                            Ejemplares disponibles: @libro.Stock
+                        </span>
+                    </div>
+                </div>
+
+                <div class="align-self-start mt-2">
+                    <partial name="_BotonDeseo" model="(libro.Id, Model.Guardado, retorno)" />
+                </div>
+                @if (libro.CategoriaId.HasValue)
+                {
+                    <a asp-controller="Asistente" asp-action="Index" asp-route-categoriaId="@libro.CategoriaId" asp-route-buscar="true" class="btn btn-outline-primary align-self-start mt-3">
+                        <i class="bi bi-stars"></i> Recomiéndame libros similares
+                    </a>
+                }
+
+                <!-- Opciones de Compra y Alquiler -->
+                <div class="border-top pt-3 mt-4">
+                    <div class="row text-center mb-3">
+                        <div class="col-6">
+                            <small class="text-muted d-block">Precio de Compra</small>
+                            <span class="fs-4 fw-bold text-success">S/ @libro.PrecioCompra.ToString("F2")</span>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">Precio de Alquiler</small>
+                            <span class="fs-4 fw-bold text-primary">S/ @libro.PrecioRenta.ToString("F2")</span>
+                        </div>
+                    </div>
+
+                    @if (libro.Stock > 0)
+                    {
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <form asp-action="ProcesarOperacion" method="post" class="me-2">
+                                    <input type="hidden" name="libroId" value="@libro.Id" />
+                                    <input type="hidden" name="tipoOperacion" value="Compra" />
+                                    <button type="submit" class="btn btn-success btn-lg px-4">
+                                        <i class="bi bi-cart-check"></i> Comprar
+                                    </button>
+                                </form>
+
+                                <form asp-action="ProcesarOperacion" method="post">
+                                    <input type="hidden" name="libroId" value="@libro.Id" />
+                                    <input type="hidden" name="tipoOperacion" value="Renta" />
+                                    <button type="submit" class="btn btn-primary btn-lg px-4">
+                                        <i class="bi bi-bookmark-plus"></i> Rentar
+                                    </button>
+                                </form>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a asp-controller="Cuenta" asp-action="Login"
+                                   asp-route-returnUrl="@retorno"
+                                   class="btn btn-outline-primary btn-lg px-4">
+                                    <i class="bi bi-box-arrow-in-right"></i> Inicia sesión para comprar o rentar
+                                </a>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning text-center">
+                            Este libro se encuentra temporalmente agotado.
+                        </div>
+                        <partial name="_AvisoDisponibilidad" model="Model" />
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <partial name="_Resenas" model="Model" />
+</div>

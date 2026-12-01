@@ -1,0 +1,47 @@
+@model IEnumerable<ProyectoLibreria.Models.Transaccion>
+<section id="historial" aria-labelledby="historial-titulo">
+    <h2 class="h4" id="historial-titulo">Historial de compras y alquileres</h2>
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Aún no tienes compras o alquileres registrados.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Fecha</th><th>Libro</th><th>Operación</th><th>Monto</th>
+                        <th>Estado</th><th>Recibo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.FechaTransaccion.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@(item.Libro?.Titulo ?? "Libro no disponible")</td>
+                            <td>@(item.TipoOperacion == "Renta" ? "Alquiler" : item.TipoOperacion)</td>
+                            <td>S/ @item.MontoTotal.ToString("F2")</td>
+                            <td>
+                                @if (item.TipoOperacion == "Renta")
+                                {
+                                    <span>@item.EstadoDevolucion</span>
+                                    @if (item.EstadoDevolucion == "Pendiente")
+                                    {
+                                        <small class="d-block text-muted">Hasta @item.FechaDevolucionEsperada?.ToString("dd/MM/yyyy")</small>
+                                    }
+                                }
+                                else { <span>Registrada</span> }
+                            </td>
+                            <td>
+                                <a asp-controller="Libros" asp-action="Recibo" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Ver</a>
+                                <a asp-controller="Libros" asp-action="DescargarReciboPdf" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">PDF</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

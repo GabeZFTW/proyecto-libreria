@@ -1,0 +1,36 @@
+@model ProyectoLibreria.Models.ViewModels.LibroDetalleViewModel
+
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <a class="btn btn-outline-primary" asp-controller="Cuenta" asp-action="Login"
+       asp-route-returnUrl="@Url.Action("Detalles", "Libros", new { id = Model.Libro.Id })">
+        Avísame cuando esté disponible
+    </a>
+}
+else
+{
+    var opciones = new[] { AvisoDisponibilidad.Compra, AvisoDisponibilidad.Alquiler }
+        .Except(Model.AvisosActivos).ToList();
+    @if (Model.AvisosActivos.Count > 0)
+    {
+        <p class="small">
+            Avisos solicitados para @string.Join(" y ", Model.AvisosActivos.Select(a => a.ToLowerInvariant())).
+            <a asp-controller="Perfil" asp-action="Index" asp-route-seccion="Avisos">Gestionar avisos</a>
+        </p>
+    }
+    @if (opciones.Count > 0)
+    {
+        <form asp-controller="Perfil" asp-action="SolicitarAviso" method="post"
+              class="d-flex flex-wrap gap-2 align-items-center">
+            <input type="hidden" name="libroId" value="@Model.Libro.Id" />
+            <label class="visually-hidden" for="modalidad">Modalidad del aviso</label>
+            <select class="form-select w-auto" id="modalidad" name="modalidad" required>
+                @foreach (var opcion in opciones)
+                {
+                    <option value="@opcion">@opcion</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-outline-primary">Avísame cuando esté disponible</button>
+        </form>
+    }
+}

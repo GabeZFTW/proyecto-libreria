@@ -1,0 +1,29 @@
+@using ProyectoLibreria.Models.ViewModels
+@model (IReadOnlyList<EstadisticaLibro> Libros, string Columna, string MensajeVacio)
+
+@if (Model.Libros.Count == 0)
+{
+    <p class="text-muted mb-0">@Model.MensajeVacio</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr><th scope="col">Libro</th><th scope="col" class="text-end">@Model.Columna</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var libro in Model.Libros)
+                {
+                    <tr>
+                        <td>
+                            <a asp-controller="Libros" asp-action="Detalles" asp-route-id="@libro.Id">@libro.Titulo</a>
+                            <small class="d-block text-muted">@libro.Autor</small>
+                        </td>
+                        <td class="text-end">@libro.Cantidad</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

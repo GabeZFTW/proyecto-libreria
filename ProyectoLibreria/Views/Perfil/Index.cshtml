@@ -1,0 +1,53 @@
+@model ProyectoLibreria.Models.ViewModels.PerfilViewModel
+@using ProyectoLibreria.Models.ViewModels
+@{
+    ViewData["Title"] = "Mi perfil";
+    var avisosNuevos = ViewData["AvisosNuevos"] is int cantidad ? cantidad : 0;
+    var secciones = new (PerfilSeccion Clave, string Texto)[]
+    {
+        (PerfilSeccion.Historial, "Historial de compras y alquileres"),
+        (PerfilSeccion.Deseos, "Lista de deseos"),
+        (PerfilSeccion.Avisos, "Avisos de disponibilidad")
+    };
+}
+
+<div class="py-4">
+    <h1>Mi perfil</h1>
+    <div class="card card-body my-3">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Nombre</dt><dd class="col-sm-9">@Model.Nombre</dd>
+            <dt class="col-sm-3">Correo</dt><dd class="col-sm-9">@Model.Email</dd>
+            <dt class="col-sm-3 mb-0">Tipo de cuenta</dt>
+            <dd class="col-sm-9 mb-0">@(Model.Rol == "Admin" ? "Administrador" : "Lector")</dd>
+        </dl>
+    </div>
+    <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Secciones del perfil">
+        @foreach (var opcion in secciones)
+        {
+            var activa = Model.Seccion == opcion.Clave;
+            <a asp-action="Index"
+               asp-route-seccion="@(opcion.Clave == PerfilSeccion.Historial ? null : opcion.Clave.ToString())"
+               class="btn btn-sm @(activa ? "btn-primary" : "btn-outline-primary")"
+               aria-current="@(activa ? "page" : null)">
+                @opcion.Texto
+                @if (opcion.Clave == PerfilSeccion.Avisos && avisosNuevos > 0)
+                {
+                    <span class="badge rounded-pill ms-1 @(activa ? "bg-white text-primary" : "bg-primary text-white")">@avisosNuevos<span class="visually-hidden"> @(avisosNuevos == 1 ? "aviso nuevo" : "avisos nuevos")</span></span>
+                }
+            </a>
+        }
+    </nav>
+
+    @switch (Model.Seccion)
+    {
+        case PerfilSeccion.Deseos:
+            <partial name="_Deseos" model="Model" />
+            break;
+        case PerfilSeccion.Avisos:
+            <partial name="_Avisos" model="Model" />
+            break;
+        default:
+            <partial name="_Historial" model="Model.Historial" />
+            break;
+    }
+</div>
