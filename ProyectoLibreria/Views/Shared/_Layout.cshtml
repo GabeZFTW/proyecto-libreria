@@ -1,4 +1,3 @@
-@inject Microsoft.Extensions.Configuration.IConfiguration WatsonConfig
 @inject ProyectoLibreria.Services.AvisosService AvisosLector
 @using ProyectoLibreria.Services
 @{
@@ -7,13 +6,6 @@
         : User.UsuarioActual(out var usuarioId)
             ? await AvisosLector.ContarSinLeerAsync(usuarioId, Context.RequestAborted)
             : 0;
-    var integrationId = WatsonConfig["WatsonAssistant:IntegrationId"];
-    var serviceId = WatsonConfig["WatsonAssistant:ServiceInstanceId"];
-    var region = WatsonConfig["WatsonAssistant:Region"];
-    var clientVersion = WatsonConfig["WatsonAssistant:ClientVersion"] ?? "latest";
-    var subscriptionId = WatsonConfig["WatsonAssistant:SubscriptionId"];
-    var chatConfigurado = !string.IsNullOrWhiteSpace(integrationId) &&
-        !string.IsNullOrWhiteSpace(serviceId) && !string.IsNullOrWhiteSpace(region);
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -127,16 +119,7 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-    <a class="btn btn-primary shadow position-fixed bottom-0 end-0 m-3 rounded-pill" style="z-index: 1020"
-       id="ayuda-libreria" asp-controller="Asistente" asp-action="Ayuda"
-       data-integration-id="@(chatConfigurado ? integrationId : null)" data-service-id="@serviceId"
-       data-region="@region" data-client-version="@clientVersion" data-subscription-id="@subscriptionId">
-        <i class="bi bi-chat-dots" aria-hidden="true"></i> Ayuda
-    </a>
-    @if (chatConfigurado)
-    {
-        <script src="~/js/ayuda-watson.js" asp-append-version="true" defer></script>
-    }
+    <partial name="_AsistenteLibreria" />
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

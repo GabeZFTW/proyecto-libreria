@@ -1,0 +1,55 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration WatsonConfig
+@{
+    var integrationId = WatsonConfig["WatsonAssistant:IntegrationId"];
+    var serviceId = WatsonConfig["WatsonAssistant:ServiceInstanceId"];
+    var region = WatsonConfig["WatsonAssistant:Region"];
+    var clientVersion = WatsonConfig["WatsonAssistant:ClientVersion"] ?? "latest";
+    var subscriptionId = WatsonConfig["WatsonAssistant:SubscriptionId"];
+    var chatConfigurado = !string.IsNullOrWhiteSpace(integrationId) &&
+        !string.IsNullOrWhiteSpace(serviceId) && !string.IsNullOrWhiteSpace(region);
+}
+
+<details id="asistente-libreria" class="asistente-libreria position-fixed bottom-0 end-0 m-3">
+    <summary class="btn btn-primary shadow rounded-pill">
+        <i class="bi bi-chat-dots me-1" aria-hidden="true"></i> Asistente
+    </summary>
+
+    <section class="asistente-libreria-panel card shadow position-absolute bottom-100 end-0 mb-2"
+             aria-labelledby="asistente-libreria-titulo">
+        <div class="card-body">
+            <h2 id="asistente-libreria-titulo" class="h5 mb-3">Asistente de la librería</h2>
+
+            <form asp-controller="Libros" asp-action="Index" method="get" class="mb-3">
+                <label for="asistente-libreria-buscar" class="form-label">Título o autor</label>
+                <div class="input-group">
+                    <input id="asistente-libreria-buscar" class="form-control" name="buscar" maxlength="100" required />
+                    <button type="submit" class="btn btn-primary">Buscar</button>
+                </div>
+            </form>
+
+            <div class="d-grid gap-2">
+                <a class="btn btn-outline-primary text-start" asp-controller="Asistente" asp-action="Index">
+                    <i class="bi bi-stars me-1" aria-hidden="true"></i> Ver recomendaciones
+                </a>
+                <a class="btn btn-outline-secondary text-start" asp-controller="Asistente" asp-action="Ayuda">
+                    <i class="bi bi-book me-1" aria-hidden="true"></i> Cómo comprar o alquilar
+                </a>
+
+                @if (chatConfigurado)
+                {
+                    <button type="button" id="asistente-libreria-chat" class="btn btn-outline-primary text-start"
+                            data-integration-id="@integrationId" data-service-id="@serviceId" data-region="@region"
+                            data-client-version="@clientVersion" data-subscription-id="@subscriptionId">
+                        <i class="bi bi-chat me-1" aria-hidden="true"></i> Abrir chat
+                    </button>
+                    <p id="asistente-libreria-estado" class="small text-body-secondary mb-0" role="status"></p>
+                }
+            </div>
+        </div>
+    </section>
+</details>
+
+@if (chatConfigurado)
+{
+    <script src="~/js/ayuda-watson.js" asp-append-version="true" defer></script>
+}

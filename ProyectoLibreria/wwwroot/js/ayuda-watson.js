@@ -1,54 +1,66 @@
 (() => {
-    const ayuda = document.getElementById('ayuda-libreria');
-    if (!ayuda?.dataset.integrationId) return;
+    const panel = document.getElementById('asistente-libreria');
+    const boton = document.getElementById('asistente-libreria-chat');
+    const estado = document.getElementById('asistente-libreria-estado');
+    let chatDisponible;
 
-    // Se carga al pedir ayuda. El enlace local también funciona sin el servicio de IBM.
-    let cargando;
-    ayuda.addEventListener('click', async (event) => {
-        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        if (ayuda.getAttribute('aria-busy') === 'true') return;
-
-        ayuda.setAttribute('aria-busy', 'true');
+    boton.addEventListener('click', async () => {
+        boton.disabled = true;
+        estado.textContent = 'Conectando con el chat…';
         try {
-            cargando ??= cargarChat();
-            const chat = await cargando;
+            chatDisponible ??= cargarChat().catch(error => {
+                chatDisponible = undefined;
+                throw error;
+            });
+
+            const chat = await chatDisponible;
             await chat.changeView({ mainWindow: true, launcher: false });
+            panel.open = false;
+            estado.textContent = '';
         } catch {
-            window.location.assign(ayuda.href);
+            estado.textContent = 'El chat no está disponible por ahora. Puedes buscar un libro o consultar la guía.';
         } finally {
-            ayuda.removeAttribute('aria-busy');
+            boton.disabled = false;
         }
     });
 
     function cargarChat() {
         return new Promise((resolve, reject) => {
             const script = document.createElement('script');
-            const timeout = window.setTimeout(() => reject(new Error('Tiempo de espera del chat')), 10000);
+            let finalizado = false;
+            const espera = window.setTimeout(rechazarCarga, 10000);
+
+            function rechazarCarga() {
+                finalizado = true;
+                window.clearTimeout(espera);
+                script.remove();
+                reject(new Error('No se pudo cargar el chat de la librería'));
+            }
+
             window.watsonAssistantChatOptions = {
-                integrationID: ayuda.dataset.integrationId,
-                serviceInstanceID: ayuda.dataset.serviceId,
-                region: ayuda.dataset.region,
+                integrationID: boton.dataset.integrationId,
+                serviceInstanceID: boton.dataset.serviceId,
+                region: boton.dataset.region,
                 showLauncher: false,
-                ...(ayuda.dataset.subscriptionId ? { subscriptionID: ayuda.dataset.subscriptionId } : {}),
+                ...(boton.dataset.subscriptionId ? { subscriptionID: boton.dataset.subscriptionId } : {}),
                 onLoad: async (instance) => {
+                    if (finalizado) return;
                     try {
                         await instance.render();
+                        if (finalizado) return;
+                        finalizado = true;
+                        window.clearTimeout(espera);
                         resolve(instance);
-                    } catch (error) {
-                        reject(error);
-                    } finally {
-                        window.clearTimeout(timeout);
+                    } catch {
+                        rechazarCarga();
                     }
                 }
             };
+
             script.src = 'https://web-chat.global.assistant.watson.appdomain.cloud/versions/' +
-                encodeURIComponent(ayuda.dataset.clientVersion) + '/WatsonAssistantChatEntry.js';
+                encodeURIComponent(boton.dataset.clientVersion) + '/WatsonAssistantChatEntry.js';
             script.async = true;
-            script.onerror = () => {
-                window.clearTimeout(timeout);
-                reject(new Error('No se pudo cargar el chat'));
-            };
+            script.onerror = rechazarCarga;
             document.head.appendChild(script);
         });
     }
