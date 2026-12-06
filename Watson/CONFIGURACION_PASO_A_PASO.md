@@ -2,7 +2,7 @@
 
 ## Estado de la integración
 
-- **Implementado en la web:** consultas de libros, disponibilidad actual, recomendaciones y condiciones de compra y alquiler mediante una API de lectura protegida. El botón «Ayuda» abre el chat de IBM si se configura y ofrece una guía con búsqueda local cuando el chat no está disponible.
+- **Implementado en la web:** consultas de libros, disponibilidad actual, recomendaciones y condiciones de compra y alquiler mediante una API de lectura protegida. El panel «Asistente» ofrece búsqueda, recomendaciones y la guía de compra y alquiler. «Abrir chat» aparece cuando se configura IBM.
 - **Pendiente de configuración en TU cuenta IBM:** crear/vincular el asistente, añadir la extensión, diseñar las acciones y conseguir los tres identificadores públicos del chat.
 - **No hay una API key IBM embebida en el código.** La extensión usa su propio token privado para consultar tu API.
 
@@ -16,7 +16,7 @@
 ## Paso 2. Crear IBM watsonx Assistant
 
 1. Entrar a IBM Cloud y crear/abrir el asistente en **watsonx Assistant** (según el producto habilitado en tu cuenta).
-2. En **Integrations / Web chat**, localizar el código oficial para integrarlo en una web.
+2. En **Integrations → Web chat → Open**, seleccionar el entorno **Draft** o **Live** y pulsar **Confirm → Embed** para ver el código.
 3. Copiar **integrationID**, **region** y **serviceInstanceID** de ese código.
 4. Abrir una terminal en la carpeta `ProyectoLibreria` que contiene el archivo `ProyectoLibreria.csproj` y definir las variables para el proceso de la web:
 
@@ -27,7 +27,7 @@ $env:WatsonAssistant__ServiceInstanceId = "TU_SERVICE_INSTANCE_ID"
 ```
 
 5. Si el código de IBM incluye `subscriptionID`, configurar también `WatsonAssistant__SubscriptionId`. Para elegir la versión del widget, se puede definir `WatsonAssistant__ClientVersion`.
-6. Después de configurar el token y el dominio en el paso siguiente, ejecutar `dotnet run` desde la misma terminal. En un servidor o Visual Studio, configurar las variables en el entorno que inicia el proceso. Abrir la web y pulsar «Ayuda» para cargar el chat oficial.
+6. Después de configurar el token y el dominio en el paso siguiente, ejecutar `dotnet run` desde la misma terminal. En un servidor o Visual Studio, configurar las variables en el entorno que inicia el proceso. Abrir la web y pulsar **Asistente → Abrir chat** para cargar el chat oficial.
 
 > Los tres ID anteriores son identificadores destinados al navegador. **No introduzcas la IBM API key en JavaScript o en el HTML.**
 

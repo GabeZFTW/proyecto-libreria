@@ -4,8 +4,8 @@ Este proyecto parte de `Proyecto_Libreria_Mejorado_2026.zip` y conserva el siste
 
 ## Qué incluye
 
-- Pantalla funcional **/Asistente**: recomendaciones guiadas por género, tipo de operación, presupuesto e interés; consulta MySQL, filtra por stock y ordena por precio.
-- Botón **Ayuda** con chat de IBM cuando se configura una instancia. Si el servicio no está disponible, el botón abre la guía de compra y alquiler, con acceso a la búsqueda del catálogo.
+- Pantalla funcional **/Asistente**: recomendaciones por género, operación, presupuesto e interés. La ficha enlaza a otros títulos del mismo género. Si una consulta queda vacía, el lector puede quitar un filtro y conservar los demás.
+- Panel **Asistente** con búsqueda del catálogo, recomendaciones y guía de compra o alquiler. Al configurar IBM, también aparece **Abrir chat**.
 - API REST de solo lectura protegida: `/api/watson/catalogo/{categorias,libros,recomendar,disponibilidad,politicas}`. Las consultas de disponibilidad leen MySQL en cada solicitud.
 - **Mi perfil** con historial, deseos y avisos de disponibilidad. Las fichas muestran las reseñas y el promedio de estrellas.
 - Archivo OpenAPI JSON y guía para crear las cuatro acciones en IBM.

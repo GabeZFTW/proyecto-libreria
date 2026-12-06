@@ -23,12 +23,13 @@ public sealed class CatalogoInteligenteService
     public async Task<List<LibroPublicoDto>> BuscarAsync(
         int? categoriaId, string? texto, string? tipo, decimal? presupuesto,
         bool disponibles, int limite, CancellationToken ct = default, string? categoriaNombre = null,
-        bool soloTitulo = false)
+        bool soloTitulo = false, int? excluirLibroId = null)
     {
         // Los límites evitan consultas excesivas enviadas desde el chatbot.
         limite = Math.Clamp(limite, 1, 10);
         tipo = NormalizarTipo(tipo);
         var consulta = _db.Libros.AsNoTracking().AsQueryable();
+        if (excluirLibroId.HasValue) consulta = consulta.Where(l => l.Id != excluirLibroId.Value);
         if (disponibles) consulta = consulta.Where(l => l.Stock > 0);
         if (categoriaId.HasValue && categoriaId.Value > 0)
             consulta = consulta.Where(l => l.CategoriaId == categoriaId.Value);
@@ -64,8 +65,8 @@ public sealed class CatalogoInteligenteService
         consulta = soloTitulo
             ? consulta.OrderByDescending(l => l.Titulo == texto).ThenBy(l => l.Titulo).ThenBy(l => l.Id)
             : tipo == "alquiler"
-            ? consulta.OrderBy(l => l.PrecioRenta).ThenBy(l => l.Titulo)
-            : consulta.OrderBy(l => l.PrecioCompra).ThenBy(l => l.Titulo);
+            ? consulta.OrderBy(l => l.PrecioRenta).ThenBy(l => l.Titulo).ThenBy(l => l.Id)
+            : consulta.OrderBy(l => l.PrecioCompra).ThenBy(l => l.Titulo).ThenBy(l => l.Id);
 
         var resultado = await consulta
             .Select(l => new

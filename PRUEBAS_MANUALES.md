@@ -1,4 +1,4 @@
-# Matriz de pruebas — por realizar en Windows + MySQL
+# Matriz de pruebas de la librería
 
 | Prueba | Pasos | Resultado esperado |
 |---|---|---|
@@ -25,4 +25,23 @@
 | P21 | Enviar POST de operación sin token antifalsificación | El servidor rechaza la operación (HTTP 400) |
 | P22 | Comprobar que el proyecto abre con User Secrets configurado | Conexión a MySQL correcta sin guardar clave en appsettings.json |
 
-Registrar por prueba: fecha, responsable, resultado (aprobado/fallido), captura, y observaciones. **Estas pruebas no han sido ejecutadas en el entorno actual.**
+Las pruebas ejecutadas para la T2 se registran a continuación. Los demás casos de la matriz siguen pendientes de una ejecución documentada.
+
+## Verificación de T25 y T26 · 06/12/2026
+
+Pruebas realizadas con la solución en configuración Release, .NET 10 y una base MySQL 8.4 de prueba cargada con el catálogo del repositorio. La compilación obtuvo 0 errores y 0 advertencias.
+
+| Tarjeta | Responsable en Notion | Avance para revisar |
+|---|---|---|
+| [T25 · HU22](https://app.notion.com/p/Integrar-el-asistente-en-la-p-gina-web-420abc8e810881babbf4fac794816df8) | Brayan Guevara Ruiz | El panel web reúne búsqueda, guía y recomendaciones. Conversación real con IBM pendiente de validación. |
+| [T26 · HU23](https://app.notion.com/p/Implementar-recomendaciones-guiadas-del-cat-logo-42eabc8e81088083a74fdba65798fc2d) | Eduardo Gabriel Yaya Paco | El recomendador de T18 conserva los filtros, guía el ajuste cuando no hay coincidencias y sugiere otros títulos desde la ficha. Listo para revisión del equipo. |
+
+Ambas tareas apoyan el objetivo del sprint al facilitar que el lector encuentre un título disponible para comprar o alquilar.
+
+| Caso | Precondición | Pasos | Resultado esperado | Resultado obtenido |
+|---|---|---|---|---|
+| T25 · Panel y búsqueda | Catálogo con «1984» | Abrir Asistente, buscar «1984» y abrir su ficha | El lector encuentra el título y puede acceder a la guía y al recomendador | El catálogo mostró «1984» de George Orwell. La ficha, la guía y el recomendador abrieron correctamente. [Panel](Evidencias/T2/Evidencia_T25_Panel.jpg) |
+| T26 · Libros similares | Ficha de «1984», género Distopía | Seleccionar «Recomiéndame libros similares» | Aparecen otros títulos del mismo género con stock | Apareció «Los Juegos del Hambre», disponible a S/ 11.00 de alquiler. |
+| T26 · Ajuste del presupuesto | Recomendaciones de Distopía desde «1984» | Introducir S/ 10,50 y pulsar «Quitar límite de precio» | Se conserva el género, el alquiler y el libro de origen al quitar el presupuesto | La consulta inicial mostró cero resultados. Al quitar el límite apareció «Los Juegos del Hambre». [Antes](Evidencias/T2/Evidencia_T26_Recomendaciones.jpg) · [Después](Evidencias/T2/Evidencia_T26_Resultado.jpg) |
+| T26 · Validación de filtros | Catálogo de prueba con existencias conocidas | Comparar 10,50 y 10.50, introducir valores inválidos y probar un libro con stock cero | Ambos formatos decimales equivalen. Se rechaza un presupuesto inválido y se excluyen libros agotados | Los filtros devolvieron el mismo precio con coma y punto. Los valores inválidos mostraron un mensaje y el agotado quedó fuera. |
+| Regresión | Base de prueba con cuentas temporales | Registrar e iniciar sesión, guardar y quitar un deseo, comprar, alquilar, ver estadísticas y descargar el recibo | Se completan los flujos web con MySQL | Pasaron el registro y el rechazo de correo con espacios, las tres secciones del perfil, deseos, compra, alquiler a 30 días, estadísticas y descarga del PDF. |

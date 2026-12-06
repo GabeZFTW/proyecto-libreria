@@ -31,6 +31,9 @@ namespace ProyectoLibreria.Controllers
             usuario.Nombre = (usuario.Nombre ?? string.Empty).Trim();
             usuario.Email = (usuario.Email ?? string.Empty).Trim().ToLowerInvariant();
 
+            if (usuario.Email.Any(char.IsWhiteSpace))
+                ModelState.AddModelError(nameof(Usuario.Email), "Ingresa un correo sin espacios.");
+
             if (usuario.Password != confirmarPassword)
                 ModelState.AddModelError("", "Las contraseñas no coinciden.");
 
