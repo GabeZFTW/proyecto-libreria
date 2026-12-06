@@ -12,7 +12,7 @@ Este paquete contiene el código fuente y las portadas del proyecto de librería
 
 ## 2. Abrir el proyecto en la computadora del equipo
 
-1. Para demostrar la T2, abre la rama `t2-asistente-recomendaciones` del repositorio. Si descargaste su ZIP, descomprímelo y abre la carpeta que contiene `ProyectoLibreria.slnx`.
+1. Para demostrar la T2, abre la rama principal (`main`) del repositorio. Si descargaste su ZIP, descomprímelo y abre la carpeta que contiene `ProyectoLibreria.slnx`.
 2. Abre `ProyectoLibreria.slnx` con Visual Studio compatible con .NET 10, o abre `ProyectoLibreria/ProyectoLibreria.csproj`.
 3. Comprueba que tienes instalados .NET SDK 10 y MySQL Server, y que puedes conectarte a la base `LibreriaDb`. Si partes de una instalación vacía, usa el script inicial únicamente en una instancia de prueba sin una base `LibreriaDb` que quieras conservar.
 4. Ejecuta **Restaurar paquetes NuGet**. Desde la terminal también puedes comprobar la compilación con `dotnet build ProyectoLibreria.slnx -c Release`.
