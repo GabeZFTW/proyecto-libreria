@@ -18,7 +18,7 @@
             panel.open = false;
             estado.textContent = '';
         } catch {
-            estado.textContent = 'El chat no está disponible por ahora. Puedes buscar un libro o consultar la guía.';
+            estado.textContent = 'No se pudo abrir el chat. Puedes buscar un libro o consultar la guía.';
         } finally {
             boton.disabled = false;
         }

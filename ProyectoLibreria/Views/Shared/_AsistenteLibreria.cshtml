@@ -20,16 +20,16 @@
             <h2 id="asistente-libreria-titulo" class="h5 mb-3">Asistente de la librería</h2>
 
             <form asp-controller="Libros" asp-action="Index" method="get" class="mb-3">
-                <label for="asistente-libreria-buscar" class="form-label">Título o autor</label>
+                <label for="asistente-libreria-buscar" class="form-label">Buscar por título o autor</label>
                 <div class="input-group">
-                    <input id="asistente-libreria-buscar" class="form-control" name="buscar" maxlength="100" required />
+                    <input id="asistente-libreria-buscar" class="form-control" type="search" name="buscar" value="@ViewBag.Busqueda" maxlength="100" required />
                     <button type="submit" class="btn btn-primary">Buscar</button>
                 </div>
             </form>
 
             <div class="d-grid gap-2">
                 <a class="btn btn-outline-primary text-start" asp-controller="Asistente" asp-action="Index">
-                    <i class="bi bi-stars me-1" aria-hidden="true"></i> Ver recomendaciones
+                    <i class="bi bi-stars me-1" aria-hidden="true"></i> Recomiéndame un libro
                 </a>
                 <a class="btn btn-outline-secondary text-start" asp-controller="Asistente" asp-action="Ayuda">
                     <i class="bi bi-book me-1" aria-hidden="true"></i> Cómo comprar o alquilar

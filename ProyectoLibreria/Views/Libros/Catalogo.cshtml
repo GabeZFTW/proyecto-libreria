@@ -13,7 +13,9 @@
     </div>
 
     <div class="d-flex justify-content-center mb-4">
-        <a asp-controller="Asistente" asp-action="Index" class="btn btn-outline-primary"><i class="bi bi-stars"></i> ¿No sabes cuál elegir? Descubre recomendaciones</a>
+        <a asp-controller="Asistente" asp-action="Index" asp-route-categoriaId="@ViewBag.CategoriaSeleccionada" class="btn btn-outline-primary">
+            <i class="bi bi-stars" aria-hidden="true"></i> Recomiéndame un libro
+        </a>
     </div>
 
     <form method="get" asp-action="Index" class="row g-2 align-items-end mb-4">
