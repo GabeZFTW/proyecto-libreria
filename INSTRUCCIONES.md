@@ -10,12 +10,13 @@ Este paquete contiene el código fuente y las portadas del proyecto de librería
 4. Abrir la base existente en MySQL Workbench y ejecutar [Migraciones/001_funciones_lector.sql](Migraciones/001_funciones_lector.sql). Es un cambio aditivo: crea las tablas de reseñas, deseos y avisos, preservando las transacciones. Los recibos anteriores sin usuario asignado (`NULL`) solo podrán ser consultados por un administrador.
 5. Ejecutar [Migraciones/002_vistas_libros.sql](Migraciones/002_vistas_libros.sql) en la misma base para registrar las visitas a las fichas. El panel administrador combina este conteo nuevo con las compras y listas de deseos existentes.
 
-## 2. Abrir el proyecto en Windows
+## 2. Abrir el proyecto en la computadora del equipo
 
-1. Descomprime `Proyecto_Libreria_Mejorado_2026.zip`.
+1. Para demostrar la T2, abre la rama `t2-asistente-recomendaciones` del repositorio. Si descargaste su ZIP, descomprímelo y abre la carpeta que contiene `ProyectoLibreria.slnx`.
 2. Abre `ProyectoLibreria.slnx` con Visual Studio compatible con .NET 10, o abre `ProyectoLibreria/ProyectoLibreria.csproj`.
-3. Comprueba que tienes instalados .NET SDK 10 y MySQL Server, y que `LibreriaDb` funciona.
-4. Ejecuta **Restaurar paquetes NuGet** para descargar las bibliotecas.
+3. Comprueba que tienes instalados .NET SDK 10 y MySQL Server, y que puedes conectarte a la base `LibreriaDb`. Si partes de una instalación vacía, usa el script inicial únicamente en una instancia de prueba sin una base `LibreriaDb` que quieras conservar.
+4. Ejecuta **Restaurar paquetes NuGet**. Desde la terminal también puedes comprobar la compilación con `dotnet build ProyectoLibreria.slnx -c Release`.
+5. Confirma que aplicaste ambas migraciones del apartado 1 antes de ejecutar la aplicación.
 
 ## 3. Configurar MySQL (NUEVO, OBLIGATORIO)
 
@@ -66,4 +67,4 @@ Consulta `PRUEBAS_MANUALES.md` para la matriz detallada.
 - Al editar un libro, la portada antigua se conserva si no se sube otra imagen ni se introduce una URL nueva.
 - Las imágenes nuevas admiten JPG, PNG y WebP válidos de hasta 5 MB; las URL externas deben empezar por `https://`.
 - No hay pagos en línea ni emisión de boletas SUNAT. No usar como comercio real sin seguridad adicional, respaldo, cumplimiento legal y pruebas en entorno de producción.
-- El botón **Ayuda** abre el chat de IBM tras configurar el entorno y las acciones en IBM. Consulta [la guía de configuración de watsonx Assistant](Watson/CONFIGURACION_PASO_A_PASO.md).
+- El menú **Asistente** ofrece búsqueda, guía y recomendaciones. **Abrir chat** aparece después de configurar la integración web de IBM. Consulta [la guía de configuración de watsonx Assistant](Watson/CONFIGURACION_PASO_A_PASO.md).

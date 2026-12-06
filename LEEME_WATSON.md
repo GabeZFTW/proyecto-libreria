@@ -22,7 +22,7 @@ Los resultados de `/Asistente` se calculan en ASP.NET Core usando filtros explí
 
 1. Abrir `ProyectoLibreria.slnx`.
 2. Mantener la conexión MySQL configurada por User Secrets del proyecto anterior.
-3. Ejecutar `Migraciones/001_funciones_lector.sql` en la base existente para habilitar las nuevas funciones del lector.
+3. Ejecutar `Migraciones/001_funciones_lector.sql` y luego `Migraciones/002_vistas_libros.sql` en la misma base. La segunda migración habilita las visitas de las fichas y las estadísticas.
 4. Ejecutar la web y probar `/Asistente`.
 5. Seguir `Watson/CONFIGURACION_PASO_A_PASO.md` para activar IBM con variables de entorno y vincular su extensión.
 

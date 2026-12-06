@@ -9,7 +9,7 @@
 ## Paso 1. Ejecutar el proyecto y probar las recomendaciones locales
 
 1. Abrir `ProyectoLibreria.slnx` en Visual Studio 2022 compatible con .NET 10 (o la versión que admita el SDK 10).
-2. Mantener la conexión MySQL existente mediante **User Secrets** o `ConnectionStrings__DefaultConnection`. Ejecutar `Migraciones/001_funciones_lector.sql` en la base existente antes de iniciar esta versión.
+2. Mantener la conexión MySQL existente mediante **User Secrets** o `ConnectionStrings__DefaultConnection`. Ejecutar `Migraciones/001_funciones_lector.sql` y después `Migraciones/002_vistas_libros.sql` en la base existente antes de iniciar.
 3. Ejecutar el proyecto y abrir `/Asistente`. Selecciona género, operación, presupuesto y tema. Deben aparecer libros disponibles de tu base actual.
 4. No es necesario usar IBM para probar ese recomendador: funciona localmente y permite comprobar primero que las consultas son correctas.
 
