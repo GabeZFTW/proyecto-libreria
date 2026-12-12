@@ -9,6 +9,7 @@ Este paquete contiene el código fuente y las portadas del proyecto de librería
 3. **NO ejecutes** `Libreriadb_instalacion_desde_cero_NO_EJECUTAR_EN_BD_ACTUAL.sql` contra la BD que ya utilizas: ese archivo antiguo contiene `DROP DATABASE IF EXISTS LibreriaDb;` y eliminaría todo.
 4. Abrir la base existente en MySQL Workbench y ejecutar [Migraciones/001_funciones_lector.sql](Migraciones/001_funciones_lector.sql). Es un cambio aditivo: crea las tablas de reseñas, deseos y avisos, preservando las transacciones. Los recibos anteriores sin usuario asignado (`NULL`) solo podrán ser consultados por un administrador.
 5. Ejecutar [Migraciones/002_vistas_libros.sql](Migraciones/002_vistas_libros.sql) en la misma base para registrar las visitas a las fichas. El panel administrador combina este conteo nuevo con las compras y listas de deseos existentes.
+6. Ejecutar [Migraciones/003_preferencias_personales.sql](Migraciones/003_preferencias_personales.sql) antes de iniciar sesión. Esta migración crea la tabla que usan Inicio y Asistente para las recomendaciones de cada lector.
 
 ## 2. Abrir el proyecto en la computadora del equipo
 
@@ -16,7 +17,7 @@ Este paquete contiene el código fuente y las portadas del proyecto de librería
 2. Abre `ProyectoLibreria.slnx` con Visual Studio compatible con .NET 10, o abre `ProyectoLibreria/ProyectoLibreria.csproj`.
 3. Comprueba que tienes instalados .NET SDK 10 y MySQL Server, y que puedes conectarte a la base `LibreriaDb`. Si partes de una instalación vacía, usa el script inicial únicamente en una instancia de prueba sin una base `LibreriaDb` que quieras conservar.
 4. Ejecuta **Restaurar paquetes NuGet**. Desde la terminal también puedes comprobar la compilación con `dotnet build ProyectoLibreria.slnx -c Release`.
-5. Confirma que aplicaste ambas migraciones del apartado 1 antes de ejecutar la aplicación.
+5. Confirma que aplicaste las migraciones 001, 002 y 003 antes de ejecutar la aplicación.
 
 ## 3. Configurar MySQL (NUEVO, OBLIGATORIO)
 

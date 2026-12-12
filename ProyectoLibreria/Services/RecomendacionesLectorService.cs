@@ -33,7 +33,7 @@ public sealed class RecomendacionesLectorService(AplicationDbContext db)
         if (seleccion.Count != librosElegidos.Count)
         {
             var faltantes = librosElegidos.Except(seleccion.Select(x => x.Id)).ToArray();
-            seleccion.AddRange(await db.Libros.AsNoTracking().Where(l => faltantes.Contains(l.Id)).ToListAsync(ct));
+            seleccion.AddRange(await db.Libros.AsNoTracking().Where(l => Enumerable.Contains(faltantes, l.Id)).ToListAsync(ct));
         }
         var autoresFavoritos = seleccion.Select(x => x.Autor).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var categoriasObras = seleccion.Where(x => x.CategoriaId.HasValue)
@@ -54,7 +54,7 @@ public sealed class RecomendacionesLectorService(AplicationDbContext db)
         if (historial is not null && historial.Count > 0)
         {
             var ids = historial.Select(t => t.LibroId).Distinct().ToArray();
-            var anteriores = await db.Libros.AsNoTracking().Where(l => ids.Contains(l.Id))
+            var anteriores = await db.Libros.AsNoTracking().Where(l => Enumerable.Contains(ids, l.Id))
                 .Select(l => new { l.Id, l.Autor, l.CategoriaId }).ToListAsync(ct);
             var mapa = anteriores.ToDictionary(x => x.Id);
             foreach (var compra in historial)
@@ -126,9 +126,9 @@ public sealed class RecomendacionesLectorService(AplicationDbContext db)
     {
         var categoriaIds = categorias.Where(i => i > 0).Distinct().Take(10).ToArray();
         var libroIds = libros.Where(i => i > 0).Distinct().Take(15).ToArray();
-        var validas = await db.Categorias.AsNoTracking().Where(c => categoriaIds.Contains(c.Id))
+        var validas = await db.Categorias.AsNoTracking().Where(c => Enumerable.Contains(categoriaIds, c.Id))
             .Select(c => c.Id).ToListAsync(ct);
-        var existentes = await db.Libros.AsNoTracking().Where(l => libroIds.Contains(l.Id))
+        var existentes = await db.Libros.AsNoTracking().Where(l => Enumerable.Contains(libroIds, l.Id))
             .Select(l => l.Id).ToListAsync(ct);
         var prefs = await db.PreferenciasLectura.SingleOrDefaultAsync(p => p.UsuarioId == usuarioId, ct);
         if (prefs is null)
