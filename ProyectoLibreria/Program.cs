@@ -40,6 +40,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<CatalogoInteligenteService>();
+builder.Services.AddScoped<RecomendacionesLectorService>();
 builder.Services.AddScoped<AvisosService>();
 
 // Limitar las consultas externas de Watson, incluso si la clave es expuesta.

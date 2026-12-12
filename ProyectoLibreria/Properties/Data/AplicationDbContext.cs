@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using ProyectoLibreria.Models;
 
 namespace ProyectoLibreria.Data
@@ -15,5 +15,6 @@ namespace ProyectoLibreria.Data
         public DbSet<Deseo> Deseos { get; set; }
         public DbSet<AvisoDisponibilidad> AvisosDisponibilidad { get; set; }
         public DbSet<VistaLibro> VistasLibros { get; set; }
+        public DbSet<PreferenciaLectura> PreferenciasLectura { get; set; }
     }
 }

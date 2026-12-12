@@ -4,6 +4,7 @@
     ViewData["Title"] = "Inicio";
     var guardados = ViewBag.LibrosGuardados as HashSet<int>;
     var retorno = Context.Request.Path.ToString() + Context.Request.QueryString.ToString();
+    var sesionUsuario = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "invitado";
 }
 
 <div class="container my-4">
@@ -19,6 +20,45 @@
         <div><strong><i class="bi bi-stars"></i> ¿No sabes qué leer?</strong><div>Elige un género y cuánto quieres gastar. Te mostramos los libros disponibles.</div></div>
         <a class="btn btn-primary" asp-controller="Asistente" asp-action="Index">Recomiéndame un libro</a>
     </div>
+
+    @* La invitación aparece al ingresar una vez por sesión, nunca interrumpe la compra. *@
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1080">
+        <div class="toast" id="avisoMundosLiterarios" data-usuario="@sesionUsuario" role="status" aria-live="polite" aria-atomic="true">
+            <div class="toast-header bg-primary text-white">
+                <i class="bi bi-stars me-2" aria-hidden="true"></i><strong class="me-auto">Un nuevo mundo literario te espera</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+            </div>
+            <div class="toast-body">
+                <p>¡Recuerda nuestra función de recomendación! Elige los estilos y las obras que más te gustan. Te ayudaremos a descubrir nuevos mundos literarios.</p>
+                <a asp-controller="Asistente" asp-action="Index" class="btn btn-primary btn-sm">Elegir mis gustos</a>
+                <button type="button" class="btn btn-link btn-sm" id="noMostrarAviso">No volver a mostrar</button>
+            </div>
+        </div>
+    </div>
+    @if (ViewBag.RecomendacionesPersonales is List<ProyectoLibreria.Services.RecomendacionLector> personal && personal.Count > 0)
+    {
+        <section class="mb-4" aria-labelledby="para-ti-titulo">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="h4 fw-bold" id="para-ti-titulo">Para ti, según tus gustos</h2>
+                <a asp-controller="Asistente" asp-action="Index">Editar mis preferencias</a>
+            </div>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+                @foreach (var r in personal)
+                {
+                    <div class="col">
+                        <div class="card h-100 border-primary-subtle shadow-sm">
+                            <div class="card-body d-flex flex-column">
+                                <span class="small text-muted">@(r.Libro.Categoria?.Nombre ?? "Lectura")</span>
+                                <h3 class="h6 mt-2">@r.Libro.Titulo</h3>
+                                <p class="small text-primary">@r.Motivo</p>
+                                <a asp-controller="Libros" asp-action="Detalles" asp-route-id="@r.Libro.Id" class="btn btn-outline-primary btn-sm mt-auto">Ver sinopsis</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
 
     <!-- BUSCADOR -->
     <div class="row mb-3">
@@ -180,6 +220,26 @@
 
 </div>
 
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const aviso = document.getElementById('avisoMundosLiterarios');
+        if (!aviso || typeof bootstrap === 'undefined') return;
+        const userKey = aviso.dataset.usuario || 'invitado';
+        const sesion = 'fantasias-aviso-literario-sesion-v2-' + userKey;
+        const ocultar = 'fantasias-aviso-literario-ocultar-v2-' + userKey;
+        try {
+            if (localStorage.getItem(ocultar) === '1' || sessionStorage.getItem(sesion) === '1') return;
+            sessionStorage.setItem(sesion, '1');
+        } catch (e) { /* almacenamiento opcional */ }
+        const toast = new bootstrap.Toast(aviso, { autohide: false });
+        toast.show();
+        document.getElementById('noMostrarAviso')?.addEventListener('click', function () {
+            try { localStorage.setItem(ocultar, '1'); } catch (e) {}
+            toast.hide();
+        });
+    });
+</script>
 
 <script>
 

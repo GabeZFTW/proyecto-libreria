@@ -10,13 +10,16 @@ namespace ProyectoLibreria.Controllers
     public class HomeController : Controller
     {
         private readonly AplicationDbContext _context;
+        private readonly RecomendacionesLectorService _lector;
 
-        public HomeController(AplicationDbContext context)
+        public HomeController(AplicationDbContext context, RecomendacionesLectorService lector)
         {
             _context = context;
+            _lector = lector;
         }
 
         [HttpGet]
+        [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
         public async Task<IActionResult> Index()
         {
             var libros = await _context.Libros.AsNoTracking()
@@ -24,8 +27,11 @@ namespace ProyectoLibreria.Controllers
                 .OrderBy(l => l.Titulo)
                 .ToListAsync();
             if (User.UsuarioActual(out var usuarioId))
+            {
                 ViewBag.LibrosGuardados = await _context.Deseos.Where(d => d.UsuarioId == usuarioId)
                     .Select(d => d.LibroId).ToHashSetAsync();
+                ViewBag.RecomendacionesPersonales = await _lector.RecomendarAsync(usuarioId, 4);
+            }
             return View(libros);
         }
 

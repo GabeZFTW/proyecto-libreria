@@ -7,8 +7,94 @@
 <div class="container py-4">
     <div class="text-center mb-4">
         <h1 class="display-5 fw-bold text-primary">Encuentra tu próximo libro</h1>
-        <p class="lead text-muted">Elige si quieres comprar o alquilar. Puedes buscar por género, precio o tema.</p>
+        <p class="lead text-muted">Elige si quieres comprar o alquilar. Puedes buscar por género, precio o tema, o guardar tus gustos personales.</p>
     </div>
+
+    @if (TempData["PreferenciasOk"] is string ok)
+    {
+        <div class="alert alert-success" role="status">@ok</div>
+    }
+    @if (TempData["PreferenciasError"] is string error)
+    {
+        <div class="alert alert-warning" role="alert">@error</div>
+    }
+
+    @if (Model.SesionIniciada)
+    {
+        <section class="card shadow-sm border-primary-subtle mb-4" aria-labelledby="personalizar-titulo">
+            <div class="card-body p-4">
+                <h2 id="personalizar-titulo" class="h4 fw-bold">Tus mundos literarios favoritos</h2>
+                <p class="text-muted">Elige los géneros que disfrutas y las obras que te han gustado. Guardaremos tus elecciones para descubrir títulos parecidos que aún no has elegido.</p>
+                <form asp-controller="Asistente" asp-action="GuardarPreferencias" method="post">
+                    <fieldset class="mb-3">
+                        <legend class="fs-6 fw-bold">1. ¿Qué estilos o géneros te gustan?</legend>
+                        <div class="row g-2">
+                            @foreach (var c in Model.Categorias)
+                            {
+                                <div class="col-6 col-md-4 col-lg-3">
+                                    <label class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="categoriasPreferidas" value="@c.Id" checked="@Model.CategoriasPreferidas.Contains(c.Id)" />
+                                        <span class="form-check-label">@c.Nombre</span>
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                        <small class="text-muted">Selecciona hasta 10 géneros.</small>
+                    </fieldset>
+                    <div class="mb-3">
+                        <label for="buscarObraFavorita" class="form-label fw-bold">2. ¿Qué obras te gustan?</label>
+                        <input id="buscarObraFavorita" type="search" class="form-control mb-2" placeholder="Busca una obra o autor para marcarla..." autocomplete="off" />
+                        <div id="listaObrasFavoritas" class="border rounded p-3" style="max-height: 250px; overflow-y: auto;">
+                            @foreach (var l in Model.LibrosParaElegir)
+                            {
+                                <label class="form-check mb-2 obra-favorita-opcion" data-busqueda="@(l.Titulo + " " + l.Autor)">
+                                    <input class="form-check-input" type="checkbox" name="obrasFavoritas" value="@l.Id" checked="@Model.ObrasFavoritas.Contains(l.Id)" />
+                                    <span class="form-check-label">@l.Titulo <small class="text-muted">— @l.Autor</small></span>
+                                </label>
+                            }
+                        </div>
+                        <div class="form-text">Puedes buscar y marcar varias obras, hasta un máximo de 15. Las opciones se conservarán al filtrar.</div>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="analizarHistorial" name="analizarHistorial" value="true" checked="@Model.AnalizarHistorial" />
+                        <label class="form-check-label" for="analizarHistorial">Permito utilizar mi historial de compras y alquileres para personalizar mis recomendaciones.</label>
+                        <div class="form-text">Opcional. El análisis se realiza dentro de la librería y no envía tus compras a IBM. Puedes desmarcarlo cuando quieras; la selección de géneros y obras seguirá funcionando.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-heart"></i> Guardar mis gustos</button>
+                </form>
+            </div>
+        </section>
+        <section class="mb-4" aria-labelledby="sugerencias-titulo">
+            <h2 id="sugerencias-titulo" class="h4 fw-bold">Elegidos para ti</h2>
+            @if (Model.RecomendacionesPersonales.Count == 0)
+            {
+                <div class="alert alert-light border">Elige tus géneros y obras favoritas para activar las sugerencias personales. Si ya lo hiciste, puede que aún no tengamos coincidencias disponibles.</div>
+            }
+            else
+            {
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                    @foreach (var r in Model.RecomendacionesPersonales)
+                    {
+                        <div class="col">
+                            <article class="card h-100 border-0 shadow-sm">
+                                <div class="card-body d-flex flex-column">
+                                    <span class="badge text-bg-light align-self-start mb-2">@(r.Libro.Categoria?.Nombre ?? "Lectura")</span>
+                                    <h3 class="h5">@r.Libro.Titulo</h3>
+                                    <p class="small text-muted">@r.Libro.Autor</p>
+                                    <p class="small text-primary">@r.Motivo</p>
+                                    <a asp-controller="Libros" asp-action="Detalles" asp-route-id="@r.Libro.Id" class="btn btn-outline-primary mt-auto">Conocer esta obra</a>
+                                </div>
+                            </article>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    }
+    else
+    {
+        <div class="alert alert-info" role="note">¿Quieres recomendaciones que recuerden tus gustos? <a asp-controller="Cuenta" asp-action="Login" asp-route-returnUrl="/Asistente">Inicia sesión</a> y guarda tus obras y géneros favoritos. También puedes usar el buscador sin iniciar sesión.</div>
+    }
 
     <form method="get" asp-controller="Asistente" asp-action="Index" class="card border-0 shadow-sm p-4 mb-4">
         <input type="hidden" name="buscar" value="true" />
@@ -118,3 +204,12 @@
         }
     }
 </div>
+
+<script>
+    document.getElementById('buscarObraFavorita')?.addEventListener('input', function () {
+        const termino = this.value.toLocaleLowerCase('es').trim();
+        document.querySelectorAll('.obra-favorita-opcion').forEach(function (opcion) {
+            opcion.style.display = opcion.dataset.busqueda.toLocaleLowerCase('es').includes(termino) ? '' : 'none';
+        });
+    });
+</script>

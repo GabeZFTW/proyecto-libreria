@@ -40,8 +40,8 @@
                     <h5 class="text-muted mb-3">Autor: @libro.Autor</h5>
 
                     <p class="mt-3 fs-5">
-                        <strong>Descripción:</strong><br />
-                        @(string.IsNullOrWhiteSpace(libro.Descripcion) ? "Sin descripción disponible." : libro.Descripcion)
+                        <strong>Sinopsis sin spoilers:</strong><br />
+                        <span style="white-space: pre-line">@(string.IsNullOrWhiteSpace(libro.Descripcion) ? "Sinopsis pendiente de edición." : libro.Descripcion)</span>
                     </p>
 
                     <div class="mt-3">
