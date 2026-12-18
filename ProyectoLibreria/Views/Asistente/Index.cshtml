@@ -3,11 +3,21 @@
     ViewData["Title"] = "Encuentra tu próxima lectura";
     var genero = Model.Categorias.FirstOrDefault(categoria => categoria.Id == Model.CategoriaId)?.Nombre;
     var operacion = Model.Tipo == "alquiler" ? "Alquiler" : "Compra";
+    var mostrarFiltro = Model.ResultadosSolicitados || !ViewData.ModelState.IsValid;
 }
-<div class="container py-4">
-    <div class="text-center mb-4">
-        <h1 class="display-5 fw-bold text-primary">Encuentra tu próximo libro</h1>
-        <p class="lead text-muted">Elige si quieres comprar o alquilar. Puedes buscar por género, precio o tema, o guardar tus gustos personales.</p>
+<div class="py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 pb-3 border-bottom">
+        <div>
+            <p class="lf-hero-kicker mb-1">Recomendaciones de la casa</p>
+            <h1 class="display-5 fw-bold mb-2">Encuentra tu próximo libro</h1>
+            <p class="lead text-muted mb-0" style="max-width: 40rem;">
+                Pregunta al librero, haz el quiz en 30 segundos o destapa una cita a ciegas.
+            </p>
+        </div>
+        <button type="button" class="btn btn-outline-primary px-3 py-2 flex-shrink-0"
+                onclick="window.abrirAsistenteLibreria && window.abrirAsistenteLibreria('chat')">
+            <i class="bi bi-chat-dots me-1"></i> Abrir Chat
+        </button>
     </div>
 
     @if (TempData["PreferenciasOk"] is string ok)
@@ -19,56 +29,72 @@
         <div class="alert alert-warning" role="alert">@error</div>
     }
 
+    <!-- Experiencias interactivas principales -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="card h-100 lf-feature-card lf-quiz-showcase">
+                <div class="card-body p-4 d-flex flex-column">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="lf-cat-pill">Quiz</span>
+                        <span class="small text-muted">4 preguntas</span>
+                    </div>
+                    <h2 class="h3 fw-bold mb-2">¿Qué te provoca leer hoy?</h2>
+                    <p class="text-muted mb-4 flex-grow-1">
+                        Elige ánimo, ritmo, alquiler o compra y presupuesto. Te sugerimos tres títulos reales con su afinidad.
+                    </p>
+                    <div>
+                        <button type="button" class="btn btn-brand px-4 py-2" onclick="window.abrirAsistenteLibreria && window.abrirAsistenteLibreria('quiz')">
+                            Iniciar Quiz
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100 lf-feature-card cita-ciegas-card">
+                <div class="card-body p-4 d-flex flex-column">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="lf-kraft-tag">A ciegas</span>
+                        <span class="small lf-kraft-meta">Sin portada ni precio</span>
+                    </div>
+                    <h2 class="h3 fw-bold mb-2">Cita a ciegas con un libro</h2>
+                    <p class="lf-kraft-body mb-4 flex-grow-1">
+                        Elige un ambiente, lee tres pistas breves sin spoilers y destapa el libro si te atrapa.
+                    </p>
+                    <div>
+                        <button type="button" class="btn btn-brand px-4 py-2" onclick="window.abrirAsistenteLibreria && window.abrirAsistenteLibreria('cita')">
+                            Probar cita a ciegas
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recomendaciones personales (gustos configurados en Mi perfil) -->
     @if (Model.SesionIniciada)
     {
-        <section class="card shadow-sm border-primary-subtle mb-4" aria-labelledby="personalizar-titulo">
-            <div class="card-body p-4">
-                <h2 id="personalizar-titulo" class="h4 fw-bold">Tus mundos literarios favoritos</h2>
-                <p class="text-muted">Elige los géneros que disfrutas y las obras que te han gustado. Guardaremos tus elecciones para descubrir títulos parecidos que aún no has elegido.</p>
-                <form asp-controller="Asistente" asp-action="GuardarPreferencias" method="post">
-                    <fieldset class="mb-3">
-                        <legend class="fs-6 fw-bold">1. ¿Qué estilos o géneros te gustan?</legend>
-                        <div class="row g-2">
-                            @foreach (var c in Model.Categorias)
-                            {
-                                <div class="col-6 col-md-4 col-lg-3">
-                                    <label class="form-check">
-                                        <input class="form-check-input" type="checkbox" name="categoriasPreferidas" value="@c.Id" checked="@Model.CategoriasPreferidas.Contains(c.Id)" />
-                                        <span class="form-check-label">@c.Nombre</span>
-                                    </label>
-                                </div>
-                            }
-                        </div>
-                        <small class="text-muted">Selecciona hasta 10 géneros.</small>
-                    </fieldset>
-                    <div class="mb-3">
-                        <label for="buscarObraFavorita" class="form-label fw-bold">2. ¿Qué obras te gustan?</label>
-                        <input id="buscarObraFavorita" type="search" class="form-control mb-2" placeholder="Busca una obra o autor para marcarla..." autocomplete="off" />
-                        <div id="listaObrasFavoritas" class="border rounded p-3" style="max-height: 250px; overflow-y: auto;">
-                            @foreach (var l in Model.LibrosParaElegir)
-                            {
-                                <label class="form-check mb-2 obra-favorita-opcion" data-busqueda="@(l.Titulo + " " + l.Autor)">
-                                    <input class="form-check-input" type="checkbox" name="obrasFavoritas" value="@l.Id" checked="@Model.ObrasFavoritas.Contains(l.Id)" />
-                                    <span class="form-check-label">@l.Titulo <small class="text-muted">— @l.Autor</small></span>
-                                </label>
-                            }
-                        </div>
-                        <div class="form-text">Puedes buscar y marcar varias obras, hasta un máximo de 15. Las opciones se conservarán al filtrar.</div>
-                    </div>
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" type="checkbox" id="analizarHistorial" name="analizarHistorial" value="true" checked="@Model.AnalizarHistorial" />
-                        <label class="form-check-label" for="analizarHistorial">Permito utilizar mi historial de compras y alquileres para personalizar mis recomendaciones.</label>
-                        <div class="form-text">Opcional. El análisis se realiza dentro de la librería y no envía tus compras a IBM. Puedes desmarcarlo cuando quieras; la selección de géneros y obras seguirá funcionando.</div>
-                    </div>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-heart"></i> Guardar mis gustos</button>
-                </form>
-            </div>
-        </section>
         <section class="mb-4" aria-labelledby="sugerencias-titulo">
-            <h2 id="sugerencias-titulo" class="h4 fw-bold">Elegidos para ti</h2>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h2 id="sugerencias-titulo" class="h4 fw-bold mb-0">Elegidos para ti</h2>
+                    <small class="text-muted">Basado en tus géneros, obras favoritas e historial de lectura</small>
+                </div>
+                <a asp-controller="Perfil" asp-action="Index" asp-route-seccion="Gustos" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-sliders me-1"></i> Configurar mis gustos literarios
+                </a>
+            </div>
             @if (Model.RecomendacionesPersonales.Count == 0)
             {
-                <div class="alert alert-light border">Elige tus géneros y obras favoritas para activar las sugerencias personales. Si ya lo hiciste, puede que aún no tengamos coincidencias disponibles.</div>
+                <div class="card p-4 d-flex flex-md-row justify-content-between align-items-md-center gap-3">
+                    <div>
+                        <div class="fw-semibold mb-1">Aún no has guardado tus gustos literarios</div>
+                        <div class="small text-muted">Elige tus géneros y obras favoritas en tu perfil para activar recomendaciones personalizadas.</div>
+                    </div>
+                    <a asp-controller="Perfil" asp-action="Index" asp-route-seccion="Gustos" class="btn btn-primary btn-sm flex-shrink-0 px-3">
+                        <i class="bi bi-heart me-1"></i> Ir a Mis gustos
+                    </a>
+                </div>
             }
             else
             {
@@ -76,13 +102,13 @@
                     @foreach (var r in Model.RecomendacionesPersonales)
                     {
                         <div class="col">
-                            <article class="card h-100 border-0 shadow-sm">
+                            <article class="card h-100 lf-feature-card">
                                 <div class="card-body d-flex flex-column">
-                                    <span class="badge text-bg-light align-self-start mb-2">@(r.Libro.Categoria?.Nombre ?? "Lectura")</span>
-                                    <h3 class="h5">@r.Libro.Titulo</h3>
-                                    <p class="small text-muted">@r.Libro.Autor</p>
-                                    <p class="small text-primary">@r.Motivo</p>
-                                    <a asp-controller="Libros" asp-action="Detalles" asp-route-id="@r.Libro.Id" class="btn btn-outline-primary mt-auto">Conocer esta obra</a>
+                                    <span class="lf-cat-pill align-self-start mb-2">@(r.Libro.Categoria?.Nombre ?? "Lectura")</span>
+                                    <h3 class="h5 fw-bold mb-1" style="font-family: 'Playfair Display', Georgia, serif;">@r.Libro.Titulo</h3>
+                                    <p class="small text-muted mb-2">@r.Libro.Autor</p>
+                                    <p class="small text-primary mb-3 flex-grow-1">@r.Motivo</p>
+                                    <a asp-controller="Libros" asp-action="Detalles" asp-route-id="@r.Libro.Id" class="btn btn-outline-primary btn-sm mt-auto">Conocer esta obra</a>
                                 </div>
                             </article>
                         </div>
@@ -93,52 +119,74 @@
     }
     else
     {
-        <div class="alert alert-info" role="note">¿Quieres recomendaciones que recuerden tus gustos? <a asp-controller="Cuenta" asp-action="Login" asp-route-returnUrl="/Asistente">Inicia sesión</a> y guarda tus obras y géneros favoritos. También puedes usar el buscador sin iniciar sesión.</div>
+        <div class="card p-3 p-md-4 mb-4 d-flex flex-md-row justify-content-between align-items-md-center gap-3" role="note">
+            <div>
+                <div class="fw-semibold"><i class="bi bi-person-heart text-primary me-1"></i> Personaliza tus recomendaciones</div>
+                <div class="small text-muted">Inicia sesión para guardar tus géneros y obras favoritas en <strong>Mi perfil</strong>.</div>
+            </div>
+            <a asp-controller="Cuenta" asp-action="Login" asp-route-returnUrl="/Perfil?seccion=Gustos" class="btn btn-outline-primary btn-sm flex-shrink-0">
+                Iniciar sesión
+            </a>
+        </div>
     }
 
-    <form method="get" asp-controller="Asistente" asp-action="Index" class="card border-0 shadow-sm p-4 mb-4">
-        <input type="hidden" name="buscar" value="true" />
-        @if (Model.LibroReferenciaId.HasValue)
-        {
-            <input type="hidden" name="libroReferenciaId" value="@Model.LibroReferenciaId" />
-        }
-        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
-        <div class="row g-3">
-            <div class="col-md-6">
-                <label for="categoriaId" class="form-label fw-semibold">¿Qué género prefieres?</label>
-                <select id="categoriaId" name="categoriaId" class="form-select">
-                    <option value="">Cualquier género</option>
-                    @foreach (var categoria in Model.Categorias)
-                    {
-                        <option value="@categoria.Id" selected="@(Model.CategoriaId == categoria.Id)">@categoria.Nombre</option>
-                    }
-                </select>
-            </div>
-            <div class="col-md-6">
-                <label for="tipo" class="form-label fw-semibold">¿Quieres comprar o alquilar?</label>
-                <select id="tipo" name="tipo" class="form-select">
-                    <option value="alquiler" selected="@(Model.Tipo == "alquiler")">Alquilar</option>
-                    <option value="compra" selected="@(Model.Tipo == "compra")">Comprar</option>
-                </select>
-            </div>
-            <div class="col-md-6">
-                <label for="presupuesto" class="form-label fw-semibold">Hasta cuánto quieres gastar (S/)</label>
-                <input id="presupuesto" name="presupuesto" type="text" inputmode="decimal" maxlength="16" value="@Model.Presupuesto" class="form-control" placeholder="Ejemplo: 20,50" />
-            </div>
-            <div class="col-md-6">
-                <label for="interes" class="form-label fw-semibold">Título, autor o tema</label>
-                <input id="interes" name="interes" maxlength="100" value="@Model.Interes" class="form-control" placeholder="Ej.: Stephen King" />
-            </div>
+    <!-- Filtro rápido colapsable -->
+    <details class="card lf-details-box mb-4" @(mostrarFiltro ? "open" : null)>
+        <summary class="card-header bg-white py-3 px-4 fw-semibold d-flex justify-content-between align-items-center border-0">
+            <span>
+                <i class="bi bi-funnel me-2 text-primary"></i>Filtro rápido por género, presupuesto o autor
+                <small class="text-muted fw-normal ms-1">(opcional)</small>
+            </span>
+            <span class="badge rounded-pill text-bg-light text-primary px-3 py-2 d-inline-flex align-items-center gap-1">
+                Opciones <i class="bi bi-chevron-down lf-chevron"></i>
+            </span>
+        </summary>
+        <div class="card-body p-4 border-top">
+            <form method="get" asp-controller="Asistente" asp-action="Index">
+                <input type="hidden" name="buscar" value="true" />
+                @if (Model.LibroReferenciaId.HasValue)
+                {
+                    <input type="hidden" name="libroReferenciaId" value="@Model.LibroReferenciaId" />
+                }
+                <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="categoriaId" class="form-label fw-semibold small">¿Qué género prefieres?</label>
+                        <select id="categoriaId" name="categoriaId" class="form-select">
+                            <option value="">Cualquier género</option>
+                            @foreach (var categoria in Model.Categorias)
+                            {
+                                <option value="@categoria.Id" selected="@(Model.CategoriaId == categoria.Id)">@categoria.Nombre</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="tipo" class="form-label fw-semibold small">¿Quieres comprar o alquilar?</label>
+                        <select id="tipo" name="tipo" class="form-select">
+                            <option value="alquiler" selected="@(Model.Tipo == "alquiler")">Alquilar</option>
+                            <option value="compra" selected="@(Model.Tipo == "compra")">Comprar</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="presupuesto" class="form-label fw-semibold small">Hasta cuánto quieres gastar (S/)</label>
+                        <input id="presupuesto" name="presupuesto" type="text" inputmode="decimal" maxlength="16" value="@Model.Presupuesto" class="form-control" placeholder="Ej.: 15 para alquiler o 45 para compra" />
+                    </div>
+                    <div class="col-md-6">
+                        <label for="interes" class="form-label fw-semibold small">Título, autor o tema</label>
+                        <input id="interes" name="interes" maxlength="100" value="@Model.Interes" class="form-control" placeholder="Ej.: Stephen King" />
+                    </div>
+                </div>
+                <div class="mt-4 d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary px-4" type="submit"><i class="bi bi-search me-1"></i> Filtrar catálogo</button>
+                    <a asp-controller="Libros" asp-action="Index" class="btn btn-outline-secondary">Ver todo el catálogo</a>
+                </div>
+            </form>
         </div>
-        <div class="mt-4 d-flex flex-wrap gap-2">
-            <button class="btn btn-primary px-4" type="submit"><i class="bi bi-stars"></i> Recomendar libros</button>
-            <a asp-controller="Libros" asp-action="Index" class="btn btn-outline-secondary">Ver todo el catálogo</a>
-        </div>
-    </form>
+    </details>
 
     @if (Model.ResultadosSolicitados && ViewData.ModelState.IsValid)
     {
-        <h2 id="recomendaciones" class="h4 fw-bold mb-2">Tus recomendaciones (@Model.Recomendaciones.Count)</h2>
+        <h2 id="recomendaciones" class="h4 fw-bold mb-2">Resultados del filtro (@Model.Recomendaciones.Count)</h2>
         <p class="text-body-secondary mb-3">
             @operacion · @(genero ?? "Cualquier género")
             @if (!string.IsNullOrEmpty(Model.Presupuesto))
@@ -186,15 +234,15 @@
                 @foreach (var libro in Model.Recomendaciones)
                 {
                     <div class="col">
-                        <div class="card h-100 shadow-sm border-0">
+                        <div class="card h-100 lf-feature-card">
                             <div class="card-body d-flex flex-column">
-                                <span class="badge bg-light text-dark align-self-start mb-2">@libro.Categoria</span>
-                                <h3 class="h5 fw-bold">@libro.Titulo</h3>
-                                <p class="text-muted small">@libro.Autor</p>
-                                <p class="small flex-grow-1">@libro.Descripcion</p>
-                                <p class="mb-1"><strong>@operacion:</strong> S/ @((Model.Tipo == "alquiler" ? libro.PrecioAlquiler : libro.PrecioCompra).ToString("F2"))</p>
+                                <span class="lf-cat-pill align-self-start mb-2">@libro.Categoria</span>
+                                <h3 class="h5 fw-bold mb-1" style="font-family: 'Playfair Display', Georgia, serif;">@libro.Titulo</h3>
+                                <p class="text-muted small mb-2">@libro.Autor</p>
+                                <p class="small text-secondary flex-grow-1">@libro.Descripcion</p>
+                                <p class="mb-1 tabular-nums"><strong>@operacion:</strong> S/ @((Model.Tipo == "alquiler" ? libro.PrecioAlquiler : libro.PrecioCompra).ToString("F2"))</p>
                                 <p class="text-success small mb-3">@(libro.Stock == 1 ? "1 ejemplar disponible" : $"{libro.Stock} ejemplares disponibles")</p>
-                                <a asp-controller="Libros" asp-action="Detalles" asp-route-id="@libro.Id" class="btn btn-outline-primary mt-auto">Ver libro</a>
+                                <a asp-controller="Libros" asp-action="Detalles" asp-route-id="@libro.Id" class="btn btn-primary btn-sm mt-auto">Ver libro</a>
                             </div>
                         </div>
                     </div>
@@ -204,12 +252,3 @@
         }
     }
 </div>
-
-<script>
-    document.getElementById('buscarObraFavorita')?.addEventListener('input', function () {
-        const termino = this.value.toLocaleLowerCase('es').trim();
-        document.querySelectorAll('.obra-favorita-opcion').forEach(function (opcion) {
-            opcion.style.display = opcion.dataset.busqueda.toLocaleLowerCase('es').includes(termino) ? '' : 'none';
-        });
-    });
-</script>

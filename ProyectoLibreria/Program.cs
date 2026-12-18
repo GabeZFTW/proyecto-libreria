@@ -42,6 +42,11 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<CatalogoInteligenteService>();
 builder.Services.AddScoped<RecomendacionesLectorService>();
 builder.Services.AddScoped<AvisosService>();
+builder.Services.AddScoped<AsistenteGuiadoService>();
+builder.Services.AddHttpClient<GeminiAsistenteService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(25);
+});
 
 // Limitar las consultas externas de Watson, incluso si la clave es expuesta.
 builder.Services.AddRateLimiter(options =>
@@ -50,6 +55,13 @@ builder.Services.AddRateLimiter(options =>
     options.AddFixedWindowLimiter("watson-catalogo", limiter =>
     {
         limiter.PermitLimit = 120;
+        limiter.Window = TimeSpan.FromMinutes(1);
+        limiter.QueueLimit = 0;
+        limiter.AutoReplenishment = true;
+    });
+    options.AddFixedWindowLimiter("gemini-chat", limiter =>
+    {
+        limiter.PermitLimit = 20;
         limiter.Window = TimeSpan.FromMinutes(1);
         limiter.QueueLimit = 0;
         limiter.AutoReplenishment = true;

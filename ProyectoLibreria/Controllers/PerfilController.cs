@@ -10,7 +10,10 @@ using ProyectoLibreria.Services;
 namespace ProyectoLibreria.Controllers;
 
 [Authorize]
-public sealed class PerfilController(AplicationDbContext context, AvisosService avisos) : Controller
+public sealed class PerfilController(
+    AplicationDbContext context,
+    AvisosService avisos,
+    RecomendacionesLectorService lector) : Controller
 {
     [HttpGet]
     [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
@@ -37,7 +40,32 @@ public sealed class PerfilController(AplicationDbContext context, AvisosService 
             ? await context.AvisosDisponibilidad.AsNoTracking().Include(a => a.Libro)
                 .Where(a => a.UsuarioId == usuarioId).OrderByDescending(a => a.SolicitadoUtc).ToListAsync(ct)
             : [];
-        return View(new PerfilViewModel(cuenta.Nombre, cuenta.Email, cuenta.Rol, seccion, historial, deseos, avisosDelLector));
+
+        PerfilGustosViewModel? gustos = null;
+        if (seccion == PerfilSeccion.Gustos)
+        {
+            var categorias = await context.Categorias.AsNoTracking().OrderBy(c => c.Nombre).ToListAsync(ct);
+            var librosParaElegir = await context.Libros.AsNoTracking().OrderBy(l => l.Titulo).Take(500).ToListAsync(ct);
+            var preferencias = await lector.ObtenerAsync(usuarioId, ct);
+            var catsPref = preferencias is not null
+                ? RecomendacionesLectorService.ParseIds(preferencias.CategoriaIds)
+                : [];
+            var obrasPref = preferencias is not null
+                ? RecomendacionesLectorService.ParseIds(preferencias.LibroIds)
+                : [];
+            var recs = preferencias is not null
+                ? await lector.RecomendarAsync(usuarioId, 6, ct)
+                : [];
+            gustos = new PerfilGustosViewModel(
+                categorias,
+                librosParaElegir,
+                catsPref,
+                obrasPref,
+                preferencias?.AnalizarHistorial ?? false,
+                recs);
+        }
+
+        return View(new PerfilViewModel(cuenta.Nombre, cuenta.Email, cuenta.Rol, seccion, historial, deseos, avisosDelLector, gustos));
     }
 
     [HttpPost]

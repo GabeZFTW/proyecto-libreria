@@ -54,8 +54,8 @@
                             }
                         </td>
                         <td>
-                            <span class="badge @(item.EstadoDevolucion == "Devuelto" ? "bg-success" : "bg-warning text-dark")">
-                                @item.EstadoDevolucion
+                            <span class="badge @(item.EstadoDevolucion == "Devuelto" ? "bg-success" : item.EstadoDevolucion == "Comprado" ? "bg-primary" : "bg-warning text-dark")">
+                                @(item.EstadoDevolucion == "Comprado" ? "Convertido a compra" : item.EstadoDevolucion)
                             </span>
                         </td>
                         <td class="text-center">

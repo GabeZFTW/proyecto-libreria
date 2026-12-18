@@ -1,5 +1,59 @@
+/* ==========================================================================
+   Librería Fantasías — Identidad de Librería Artesanal (basada en el logo)
+   Paleta extraída del logo: Rojo Vino (#9E2223) + Papel Crema (#FAF7F2) + Dorado (#D9A63B)
+   Tipografía: Newsreader (Editorial) + DM Sans (Interfaz) + IBM Plex Mono (Precios/Stock)
+   ========================================================================== */
+
+:root {
+  /* Paleta cálida y humana extraída del logo */
+  --lf-bg: #F7F3EC;
+  --lf-surface: #FFFFFF;
+  --lf-surface-warm: #F1EAE0;
+  --lf-surface-kraft: #EFE4CE;
+  --lf-border: #E3DACB;
+  --lf-border-strong: #CEC2AE;
+
+  --lf-brand: #9E2223;
+  --lf-brand-hover: #7E1A1B;
+  --lf-brand-soft: #F8EAE8;
+  --lf-gold: #D9A63B;
+  --lf-teal: #2B5E52;
+
+  --lf-ink: #241E1B;
+  --lf-ink-secondary: #544B45;
+  --lf-ink-muted: #7C7269;
+
+  --lf-radius-sm: 0.45rem;
+  --lf-radius: 0.75rem;
+  --lf-radius-lg: 1rem;
+  --lf-shadow-sm: 0 1px 3px rgba(36, 30, 27, 0.05);
+  --lf-shadow-md: 0 10px 26px -10px rgba(36, 30, 27, 0.12);
+  --lf-shadow-lg: 0 20px 42px -14px rgba(36, 30, 27, 0.2);
+
+  /* Bootstrap 5 Overrides */
+  --bs-primary: #241E1B;
+  --bs-primary-rgb: 36, 30, 27;
+  --bs-primary-bg-subtle: #F1EAE0;
+  --bs-primary-border-subtle: #DACFBE;
+  --bs-primary-text-emphasis: #241E1B;
+  --bs-link-color: #9E2223;
+  --bs-link-hover-color: #7E1A1B;
+  --bs-body-bg: #F7F3EC;
+  --bs-body-color: #241E1B;
+  --bs-secondary-color: #5C524B;
+  --bs-border-color: #E3DACB;
+  --bs-body-font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --bs-font-sans-serif: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --bs-font-monospace: 'IBM Plex Mono', ui-monospace, monospace;
+  --bs-border-radius: 0.5rem;
+  --bs-border-radius-lg: 0.85rem;
+}
+
 html {
-  font-size: 14px;
+  font-size: 15px;
+  position: relative;
+  min-height: 100%;
+  scroll-behavior: smooth;
 }
 
 @media (min-width: 768px) {
@@ -8,30 +62,546 @@ html {
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
 body {
-  margin-bottom: 60px;
+  background-color: var(--lf-bg);
+  color: var(--lf-ink);
+  font-family: var(--bs-body-font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin-bottom: 72px;
+  text-wrap: pretty;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* Tipografía editorial cercana */
+h1, .h1, h2, .h2, .font-editorial {
+  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.015em;
+  color: var(--lf-ink);
+  font-weight: 600;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.tabular-nums {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
+.btn:focus-visible,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--lf-brand);
+  box-shadow: 0 0 0 0.2rem rgba(158, 34, 35, 0.14);
+}
+
+/* Botones naturales y limpios */
+.btn {
+  font-weight: 500;
+  border-radius: var(--lf-radius-sm);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.btn-brand {
+  background-color: var(--lf-brand);
+  border: 1px solid var(--lf-brand);
+  color: #FFFFFF;
+}
+
+.btn-brand:hover,
+.btn-brand:focus-visible {
+  background-color: var(--lf-brand-hover);
+  border-color: var(--lf-brand-hover);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -6px rgba(158, 34, 35, 0.45);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--lf-ink);
+  --bs-btn-border-color: var(--lf-ink);
+  --bs-btn-hover-bg: var(--lf-brand);
+  --bs-btn-hover-border-color: var(--lf-brand);
+  --bs-btn-active-bg: var(--lf-brand-hover);
+  --bs-btn-active-border-color: var(--lf-brand-hover);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--lf-ink);
+  --bs-btn-border-color: var(--lf-border-strong);
+  --bs-btn-hover-bg: var(--lf-ink);
+  --bs-btn-hover-border-color: var(--lf-ink);
+  --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-active-bg: var(--lf-ink);
+  --bs-btn-active-border-color: var(--lf-ink);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--lf-ink-secondary);
+  --bs-btn-border-color: var(--lf-border-strong);
+  --bs-btn-hover-bg: var(--lf-surface-warm);
+  --bs-btn-hover-border-color: var(--lf-border-strong);
+  --bs-btn-hover-color: var(--lf-ink);
+}
+
+.btn-success {
+  --bs-btn-bg: var(--lf-teal);
+  --bs-btn-border-color: var(--lf-teal);
+  --bs-btn-hover-bg: #20493F;
+  --bs-btn-hover-border-color: #20493F;
+}
+
+/* Superficies suaves de papel */
+.card {
+  background-color: var(--lf-surface);
+  border: 1px solid var(--lf-border);
+  border-radius: var(--lf-radius);
+  box-shadow: var(--lf-shadow-sm);
+}
+
+.form-control,
+.form-select {
+  border-color: var(--lf-border-strong);
+  background-color: #FFFFFF;
+  color: var(--lf-ink);
+  border-radius: var(--lf-radius-sm);
+}
+
+.form-control::placeholder {
+  color: #9A8F84;
+}
+
+.form-check-input:checked {
+  background-color: var(--lf-brand);
+  border-color: var(--lf-brand);
+}
+
+/* ==========================================================================
+   Barra de navegación con logo oficial
+   ========================================================================== */
+.lf-navbar {
+  background-color: rgba(250, 247, 242, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--lf-border);
+  padding-top: 0.65rem;
+  padding-bottom: 0.65rem;
+}
+
+.lf-brand {
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 700;
+  font-size: 1.38rem;
+  color: var(--lf-ink) !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  letter-spacing: -0.02em;
+}
+
+.lf-brand-logo {
+  border-radius: 0.45rem;
+  object-fit: contain;
+  display: block;
+}
+
+.lf-nav-link {
+  color: var(--lf-ink-secondary) !important;
+  font-weight: 500;
+  font-size: 0.92rem;
+  padding: 0.45rem 0.85rem !important;
+  border-radius: var(--lf-radius-sm);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.lf-nav-link:hover,
+.lf-nav-link.active {
+  color: var(--lf-brand) !important;
+  background-color: var(--lf-surface-warm);
+}
+
+.lf-footer {
+  background-color: var(--lf-surface-warm);
+  border-top: 1px solid var(--lf-border) !important;
+  color: var(--lf-ink-muted);
+  font-size: 0.86rem;
+}
+
+/* ==========================================================================
+   Cabecera de librería real + Vitrina de portadas
+   ========================================================================== */
+.lf-hero {
+  background: linear-gradient(125deg, #FFFFFF 0%, #FAF5EC 100%);
+  color: var(--lf-ink);
+  border: 1px solid var(--lf-border);
+  border-radius: var(--lf-radius-lg);
+  padding: 2.25rem 1.75rem;
+  box-shadow: var(--lf-shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .lf-hero {
+    padding: 3rem 3rem;
+  }
+}
+
+.lf-hero-kicker {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--lf-brand);
+  letter-spacing: 0.03em;
+}
+
+.lf-hero h1 {
+  color: var(--lf-ink);
+  font-size: clamp(2rem, 3.8vw, 3.05rem);
+  line-height: 1.1;
+  font-weight: 600;
+}
+
+.lf-hero .lead {
+  color: var(--lf-ink-secondary);
+  font-size: 1.06rem;
+  line-height: 1.55;
+}
+
+/* Vitrina con 3 portadas reales del catálogo */
+.lf-shelf-showcase {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.85rem;
+  padding: 0.5rem 0.5rem 0.85rem;
+  border-bottom: 3px solid #D8CBB7;
+  position: relative;
+}
+
+.lf-shelf-book {
+  display: block;
+  transition: transform 0.24s ease;
+}
+
+.lf-shelf-book img {
+  width: 112px;
+  height: 168px;
+  object-fit: cover;
+  border-radius: 0.28rem;
+  box-shadow: 0 12px 24px -10px rgba(36, 30, 27, 0.42);
+  border: 1px solid rgba(36, 30, 27, 0.08);
+  display: block;
+}
+
+.lf-shelf-book-0 { transform: rotate(-2.5deg); }
+.lf-shelf-book-1 { transform: translateY(-8px); }
+.lf-shelf-book-1 img { width: 122px; height: 184px; }
+.lf-shelf-book-2 { transform: rotate(2.5deg); }
+
+.lf-shelf-book:hover {
+  transform: translateY(-12px) rotate(0deg) scale(1.03);
+  z-index: 2;
+}
+
+/* Barra unificada de búsqueda y categoría */
+.lf-filter-bar {
+  background: var(--lf-surface);
+  border: 1px solid var(--lf-border);
+  border-radius: var(--lf-radius);
+  padding: 0.85rem;
+  box-shadow: var(--lf-shadow-sm);
+}
+
+/* ==========================================================================
+   Tarjetas del catálogo de libros
+   ========================================================================== */
+.lf-book-card {
+  background: var(--lf-surface);
+  border: 1px solid var(--lf-border);
+  border-radius: var(--lf-radius);
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  box-shadow: var(--lf-shadow-sm);
+}
+
+.lf-book-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--lf-border-strong);
+  box-shadow: var(--lf-shadow-md);
+}
+
+.lf-book-stage {
+  background: var(--lf-surface-warm);
+  border-bottom: 1px solid var(--lf-border);
+  padding: 1.3rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 265px;
+}
+
+.lf-book-stage img {
+  max-height: 224px;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 0.25rem;
+  box-shadow: 0 10px 22px -10px rgba(36, 30, 27, 0.35);
+  transition: transform 0.24s ease;
+}
+
+.lf-book-card:hover .lf-book-stage img {
+  transform: scale(1.03);
+}
+
+.lf-stock-pill {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  padding: 0.24rem 0.58rem;
+  border-radius: 999px;
+}
+
+.lf-stock-ok {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--lf-teal);
+  border: 1px solid #C2DBD4;
+}
+
+.lf-stock-out {
+  background: var(--lf-brand-soft);
+  color: var(--lf-brand);
+  border: 1px solid #E8C5C5;
+}
+
+.lf-cat-pill {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--lf-ink-secondary);
+  background-color: var(--lf-surface-warm);
+  border: 1px solid var(--lf-border);
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.lf-book-card h3 {
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-size: 1.12rem !important;
+  font-weight: 600;
+}
+
+.lf-price-strip {
+  background: #FAF8F4;
+  border: 1px solid var(--lf-border);
+  border-radius: var(--lf-radius-sm);
+  padding: 0.5rem 0.4rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.lf-price-strip > div:last-child {
+  border-left: 1px solid var(--lf-border);
+  padding-left: 0.5rem;
+}
+
+.lf-price-label {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--lf-ink-muted);
+}
+
+.lf-price-buy {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--lf-ink);
+}
+
+.lf-price-rent {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--lf-brand);
+}
+
+/* ==========================================================================
+   Cita a Ciegas artesanal (Libro envuelto en papel kraft)
+   ========================================================================== */
+.lf-feature-card {
+  border-radius: var(--lf-radius);
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.lf-feature-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--lf-border-strong);
+  box-shadow: var(--lf-shadow-md);
+}
+
+.lf-quiz-showcase {
+  background: var(--lf-surface);
+  border: 1px solid var(--lf-border);
+}
+
+/* Papel kraft cálido + cinta rojo vino superior (como librería real) */
+.cita-ciegas-card {
+  background: linear-gradient(160deg, #F5ECDA 0%, #EADBC0 100%);
+  border: 1px solid #D5C19F;
+  border-top: 4px solid var(--lf-brand);
+  color: var(--lf-ink);
+  box-shadow: var(--lf-shadow-sm);
+}
+
+.cita-ciegas-card h2,
+.cita-ciegas-card h3 {
+  color: var(--lf-ink);
+  font-family: 'Newsreader', Georgia, serif;
+}
+
+.lf-kraft-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--lf-brand);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px dashed #C7AC84;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.3rem;
+}
+
+.lf-kraft-meta {
+  color: #6B5B47;
+}
+
+.lf-kraft-body {
+  color: #3F352B;
+}
+
+.lf-kraft-notes {
+  color: #2B221B;
+  line-height: 1.5;
+}
+
+.lf-details-box > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.lf-details-box > summary::-webkit-details-marker {
+  display: none;
+}
+
+.lf-details-box .lf-chevron {
+  transition: transform 0.2s ease;
+}
+
+.lf-details-box[open] .lf-chevron {
+  transform: rotate(180deg);
+}
+
+/* ==========================================================================
+   Mi Perfil y Tablas
+   ========================================================================== */
+.lf-profile-banner {
+  background: var(--lf-surface);
+  border: 1px solid var(--lf-border);
+  border-radius: var(--lf-radius-lg);
+  padding: 1.5rem 1.75rem;
+  box-shadow: var(--lf-shadow-sm);
+}
+
+.lf-avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 999px;
+  background: var(--lf-brand);
+  color: #FAF7F2;
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.55rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.lf-profile-tabs {
+  background: transparent;
+  border-bottom: 1px solid var(--lf-border);
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.lf-profile-tab {
+  color: var(--lf-ink-muted);
+  font-weight: 500;
+  font-size: 0.92rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.lf-profile-tab:hover {
+  color: var(--lf-ink);
+}
+
+.lf-profile-tab.active {
+  color: var(--lf-brand);
+  font-weight: 600;
+  border-bottom-color: var(--lf-brand);
+}
+
+.lf-table-card {
+  background: var(--lf-surface);
+  border: 1px solid var(--lf-border);
+  border-radius: var(--lf-radius);
+  overflow: hidden;
+  box-shadow: var(--lf-shadow-sm);
+}
+
+.lf-table {
+  margin-bottom: 0;
+}
+
+.lf-table thead th {
+  background-color: var(--lf-surface-warm);
+  color: var(--lf-ink-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--lf-border);
+  padding: 0.85rem 1rem;
+}
+
+.lf-table tbody td {
+  padding: 0.9rem 1rem;
+  border-color: #EFE8DC;
+  vertical-align: middle;
+}
+
+.lf-table tbody tr:hover {
+  background-color: #FBF9F5;
+}
+
+/* ==========================================================================
+   Asistente Flotante (Librero con expansión suave al pasar el puntero)
+   ========================================================================== */
 .asistente-libreria {
-  z-index: 1020;
+  z-index: 1030;
 }
 
 .asistente-libreria > summary {
@@ -42,8 +612,185 @@ body {
   display: none;
 }
 
+.lf-librero-fab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  min-width: 52px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--lf-brand);
+  border: 2px solid #FAF7F2;
+  color: #FFFFFF;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 10px 26px -6px rgba(158, 34, 35, 0.55), 0 2px 6px rgba(36, 30, 27, 0.16);
+  transition: padding 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.2s ease,
+              transform 0.22s ease,
+              box-shadow 0.22s ease;
+}
+
+.lf-librero-icon {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 0.4rem;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lf-librero-label {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  margin-left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 0.94rem;
+  letter-spacing: 0.01em;
+  transform: translateX(-4px);
+  transition: max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.22s ease,
+              margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lf-librero-fab:hover,
+.lf-librero-fab:focus-visible,
+.asistente-libreria[open] > .lf-librero-fab {
+  background: var(--lf-brand-hover);
+  padding: 0 18px 0 12px;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -6px rgba(126, 26, 27, 0.62), 0 4px 10px rgba(36, 30, 27, 0.18);
+}
+
+.lf-librero-fab:hover .lf-librero-icon,
+.lf-librero-fab:focus-visible .lf-librero-icon,
+.asistente-libreria[open] > .lf-librero-fab .lf-librero-icon {
+  transform: scale(1.06);
+}
+
+.lf-librero-fab:hover .lf-librero-label,
+.lf-librero-fab:focus-visible .lf-librero-label,
+.asistente-libreria[open] > .lf-librero-fab .lf-librero-label {
+  max-width: 6.5rem;
+  opacity: 1;
+  margin-left: 0.5rem;
+  transform: translateX(0);
+}
+
 .asistente-libreria-panel {
-  width: min(22rem, calc(100vw - 2rem));
-  max-height: calc(100dvh - 5rem);
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 5.5rem);
   overflow: auto;
+  border-radius: 1rem !important;
+  border: 1px solid var(--lf-border-strong) !important;
+  box-shadow: var(--lf-shadow-lg) !important;
+}
+
+.lf-asistente-header {
+  background: #7E1A1B;
+  color: #FFFFFF;
+}
+
+.lf-asistente-header h2 {
+  color: #FFFFFF;
+  font-family: 'Newsreader', Georgia, serif !important;
+}
+
+.lf-asistente-tabs {
+  background-color: var(--lf-surface-warm);
+  border-bottom: 1px solid var(--lf-border);
+}
+
+.lf-asistente-tabs .nav-link {
+  color: var(--lf-ink-secondary);
+  font-weight: 500;
+  border-radius: var(--lf-radius-sm);
+}
+
+.lf-asistente-tabs .nav-link.active {
+  background-color: var(--lf-brand);
+  color: #FFFFFF;
+}
+
+.asistente-chat-log {
+  max-height: 285px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-right: 0.25rem;
+}
+
+.asistente-msg {
+  font-size: 0.87rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 0.75rem;
+  max-width: 92%;
+  line-height: 1.44;
+  white-space: pre-line;
+}
+
+.ia-book-chip {
+  background: #FAF8F4;
+  border: 1px solid var(--lf-border);
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ia-book-chip:hover {
+  background: var(--lf-surface-warm);
+  border-color: var(--lf-brand);
+}
+
+.asistente-msg-bot {
+  background: var(--lf-surface-warm);
+  color: var(--lf-ink);
+  border: 1px solid var(--lf-border);
+  align-self: flex-start;
+}
+
+.asistente-msg-user {
+  background: var(--lf-brand);
+  color: #FFFFFF;
+  align-self: flex-end;
+}
+
+.asistente-thumb {
+  width: 52px;
+  height: 76px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.asistente-thumb-lg {
+  width: 68px;
+  height: 100px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.extra-small {
+  font-size: 0.75rem;
+}
+
+.alert-primary,
+.alert-info {
+  background-color: var(--lf-surface-warm);
+  border-color: var(--lf-border-strong);
+  color: var(--lf-ink);
+}
+
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+  text-align: start;
 }

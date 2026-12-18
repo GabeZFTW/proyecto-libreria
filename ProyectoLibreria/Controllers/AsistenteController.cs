@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using ProyectoLibreria.Data;
 using ProyectoLibreria.Models.ViewModels;
@@ -8,10 +9,12 @@ using ProyectoLibreria.Services;
 
 namespace ProyectoLibreria.Controllers;
 
-// Recomendaciones guiadas y preferencias personalizadas del lector.
+// Recomendaciones guiadas, chat IA (Gemini) y preferencias personalizadas del lector.
 public sealed class AsistenteController(
     CatalogoInteligenteService catalogo,
     RecomendacionesLectorService lector,
+    AsistenteGuiadoService guiado,
+    GeminiAsistenteService gemini,
     AplicationDbContext db) : Controller
 {
     [HttpGet]
@@ -85,16 +88,60 @@ public sealed class AsistenteController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> GuardarPreferencias(
         [FromForm] int[] categoriasPreferidas, [FromForm] int[] obrasFavoritas,
-        [FromForm] bool analizarHistorial, CancellationToken ct)
+        [FromForm] bool analizarHistorial, [FromForm] string? retorno, CancellationToken ct)
     {
         if (!User.UsuarioActual(out var usuarioId)) return Challenge();
         if (categoriasPreferidas.Length > 10 || obrasFavoritas.Length > 15)
         {
             TempData["PreferenciasError"] = "Selecciona hasta 10 géneros y 15 obras.";
-            return RedirectToAction(nameof(Index));
+            return Url.IsLocalUrl(retorno) ? LocalRedirect(retorno!) : RedirectToAction(nameof(Index));
         }
         await lector.GuardarAsync(usuarioId, categoriasPreferidas, obrasFavoritas, analizarHistorial, ct);
         TempData["PreferenciasOk"] = "¡Tus gustos se han guardado! Descubre tus nuevas recomendaciones.";
-        return RedirectToAction(nameof(Index));
+        return Url.IsLocalUrl(retorno) ? LocalRedirect(retorno!) : RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
+    public async Task<IActionResult> ResumenUsuario(CancellationToken ct)
+    {
+        int? usuarioId = User.UsuarioActual(out var id) ? id : null;
+        var resumen = await guiado.ObtenerResumenUsuarioAsync(usuarioId, ct);
+        return Ok(resumen);
+    }
+
+    [HttpGet]
+    [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
+    public async Task<IActionResult> RecomendarGuiado(
+        [FromQuery] CuestionarioAsistenteRequest req, CancellationToken ct)
+    {
+        int? usuarioId = User.UsuarioActual(out var id) ? id : null;
+        var resultado = await guiado.RecomendarPorCuestionarioAsync(req, usuarioId, ct);
+        return Ok(resultado);
+    }
+
+    [HttpGet]
+    [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
+    public async Task<IActionResult> CitaACiegas(
+        string? estadoAnimo = null, int? excluirLibroId = null, CancellationToken ct = default)
+    {
+        int? usuarioId = User.UsuarioActual(out var id) ? id : null;
+        var cita = await guiado.GenerarCitaACiegasAsync(estadoAnimo, excluirLibroId, usuarioId, ct);
+        if (cita is null) return NotFound(new { mensaje = "No hay libros disponibles en este momento." });
+        return Ok(cita);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("gemini-chat")]
+    [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
+    public async Task<IActionResult> PreguntarIA([FromBody] PreguntaIaRequest req, CancellationToken ct = default)
+    {
+        if (req is null || string.IsNullOrWhiteSpace(req.Pregunta))
+            return BadRequest(new { mensaje = "Escribe una pregunta para el librero." });
+
+        int? usuarioId = User.UsuarioActual(out var id) ? id : null;
+        var resultado = await gemini.ResponderAsync(req.Pregunta, req.Historial, usuarioId, ct);
+        return Ok(resultado);
     }
 }

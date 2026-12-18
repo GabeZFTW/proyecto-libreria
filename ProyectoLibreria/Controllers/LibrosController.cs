@@ -137,6 +137,76 @@ namespace ProyectoLibreria.Controllers
             }
         }
 
+        // Innovación: "Pruébalo alquilado, quédatelo con descuento" (convierte un alquiler pendiente en compra descontando lo ya pagado).
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConvertirRentaACompra(int transaccionId)
+        {
+            if (!User.UsuarioActual(out int usuarioId))
+                return Challenge();
+
+            await using var dbTransaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                var renta = await _context.Transacciones
+                    .Include(t => t.Libro)
+                    .FirstOrDefaultAsync(t =>
+                        t.Id == transaccionId &&
+                        t.UsuarioId == usuarioId &&
+                        t.TipoOperacion == "Renta" &&
+                        t.EstadoDevolucion == "Pendiente");
+
+                if (renta == null || renta.Libro == null)
+                {
+                    await dbTransaction.RollbackAsync();
+                    TempData["LectorMensaje"] = "El alquiler ya no está pendiente o no se puede convertir.";
+                    return RedirectToAction("Index", "Perfil");
+                }
+
+                // Actualización atómica para evitar doble conversión simultánea.
+                int actualizados = await _context.Transacciones
+                    .Where(t => t.Id == transaccionId && t.UsuarioId == usuarioId && t.TipoOperacion == "Renta" && t.EstadoDevolucion == "Pendiente")
+                    .ExecuteUpdateAsync(s => s.SetProperty(t => t.EstadoDevolucion, "Comprado"));
+
+                if (actualizados != 1)
+                {
+                    await dbTransaction.RollbackAsync();
+                    TempData["LectorMensaje"] = "Este alquiler ya fue convertido anteriormente.";
+                    return RedirectToAction("Index", "Perfil");
+                }
+
+                // El cliente ya posee el ejemplar físico, por lo que no se vuelve a descontar stock.
+                decimal pagadoAlquiler = renta.MontoTotal;
+                decimal diferencia = Math.Max(0.01m, renta.Libro.PrecioCompra - pagadoAlquiler);
+
+                var compra = new Transaccion
+                {
+                    NumeroRecibo = "REC-" + Guid.NewGuid().ToString("N")[..16].ToUpperInvariant(),
+                    LibroId = renta.LibroId,
+                    UsuarioId = usuarioId,
+                    TipoOperacion = "Compra",
+                    MontoTotal = diferencia,
+                    FechaTransaccion = DateTime.Now,
+                    EstadoDevolucion = "N/A",
+                    FechaDevolucionEsperada = null
+                };
+
+                _context.Transacciones.Add(compra);
+                await _context.SaveChangesAsync();
+                await dbTransaction.CommitAsync();
+
+                TempData["Exito"] = $"¡Alquiler convertido en compra! Descontamos S/ {pagadoAlquiler:F2} de tu alquiler previo (precio regular S/ {renta.Libro.PrecioCompra:F2}); solo pagaste la diferencia de S/ {diferencia:F2}.";
+                return RedirectToAction(nameof(Recibo), new { id = compra.Id });
+            }
+            catch (DbUpdateException)
+            {
+                await dbTransaction.RollbackAsync();
+                TempData["LectorMensaje"] = "No se pudo completar la conversión. Inténtalo nuevamente.";
+                return RedirectToAction("Index", "Perfil");
+            }
+        }
+
         [Authorize]
         [HttpGet]
         public IActionResult Historial() => RedirectToAction("Index", "Perfil");

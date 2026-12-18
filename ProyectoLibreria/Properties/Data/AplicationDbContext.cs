@@ -16,5 +16,6 @@ namespace ProyectoLibreria.Data
         public DbSet<AvisoDisponibilidad> AvisosDisponibilidad { get; set; }
         public DbSet<VistaLibro> VistasLibros { get; set; }
         public DbSet<PreferenciaLectura> PreferenciasLectura { get; set; }
+        public DbSet<PerfilLecturaLibro> PerfilLecturaLibros { get; set; }
     }
 }

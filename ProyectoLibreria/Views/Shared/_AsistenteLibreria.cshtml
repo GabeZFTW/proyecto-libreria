@@ -1,55 +1,119 @@
-@inject Microsoft.Extensions.Configuration.IConfiguration WatsonConfig
-@{
-    var integrationId = WatsonConfig["WatsonAssistant:IntegrationId"];
-    var serviceId = WatsonConfig["WatsonAssistant:ServiceInstanceId"];
-    var region = WatsonConfig["WatsonAssistant:Region"];
-    var clientVersion = WatsonConfig["WatsonAssistant:ClientVersion"] ?? "latest";
-    var subscriptionId = WatsonConfig["WatsonAssistant:SubscriptionId"];
-    var chatConfigurado = !string.IsNullOrWhiteSpace(integrationId) &&
-        !string.IsNullOrWhiteSpace(serviceId) && !string.IsNullOrWhiteSpace(region);
-}
-
 <details id="asistente-libreria" class="asistente-libreria position-fixed bottom-0 end-0 m-3">
-    <summary class="btn btn-primary shadow rounded-pill">
-        <i class="bi bi-chat-dots me-1" aria-hidden="true"></i> Asistente
+    <summary class="lf-librero-fab" aria-label="Abrir Librero">
+        <img src="~/image/logo-fantasias.png" alt="" width="30" height="30" class="lf-librero-icon" />
+        <span class="lf-librero-label">Librero</span>
     </summary>
 
-    <section class="asistente-libreria-panel card shadow position-absolute bottom-100 end-0 mb-2"
+    <section class="asistente-libreria-panel card position-absolute bottom-100 end-0 mb-2 overflow-hidden"
              aria-labelledby="asistente-libreria-titulo">
-        <div class="card-body">
-            <h2 id="asistente-libreria-titulo" class="h5 mb-3">Asistente de la librería</h2>
+        <div class="d-none" id="asistente-csrf-holder">@Html.AntiForgeryToken()</div>
 
-            <form asp-controller="Libros" asp-action="Index" method="get" class="mb-3">
-                <label for="asistente-libreria-buscar" class="form-label">Buscar por título o autor</label>
-                <div class="input-group">
-                    <input id="asistente-libreria-buscar" class="form-control" type="search" name="buscar" value="@ViewBag.Busqueda" maxlength="100" required />
-                    <button type="submit" class="btn btn-primary">Buscar</button>
+        <div class="card-header lf-asistente-header d-flex align-items-center justify-content-between py-3 px-3 border-0">
+            <div class="d-flex align-items-center gap-2">
+                <img src="~/image/logo-fantasias.png" alt="" width="28" height="28" class="rounded-1 flex-shrink-0" />
+                <div>
+                    <h2 id="asistente-libreria-titulo" class="h6 mb-0 fw-bold" style="font-family: 'Newsreader', Georgia, serif; font-size: 1.08rem;">
+                        Librero
+                    </h2>
+                    <small id="asistente-saludo-sub" class="opacity-75">Te ayudo a elegir tu próxima lectura</small>
                 </div>
-            </form>
+            </div>
+            <button type="button" id="asistente-cerrar-btn" class="btn-close btn-close-white btn-sm" aria-label="Cerrar asistente"></button>
+        </div>
 
-            <div class="d-grid gap-2">
-                <a class="btn btn-outline-primary text-start" asp-controller="Asistente" asp-action="Index">
-                    <i class="bi bi-stars me-1" aria-hidden="true"></i> Recomiéndame un libro
-                </a>
-                <a class="btn btn-outline-secondary text-start" asp-controller="Asistente" asp-action="Ayuda">
-                    <i class="bi bi-book me-1" aria-hidden="true"></i> Cómo comprar o alquilar
-                </a>
-
-                @if (chatConfigurado)
-                {
-                    <button type="button" id="asistente-libreria-chat" class="btn btn-outline-primary text-start"
-                            data-integration-id="@integrationId" data-service-id="@serviceId" data-region="@region"
-                            data-client-version="@clientVersion" data-subscription-id="@subscriptionId">
-                        <i class="bi bi-chat me-1" aria-hidden="true"></i> Abrir chat
+        <div class="px-2 pt-2 lf-asistente-tabs">
+            <ul class="nav nav-pills nav-fill small gap-1 pb-2" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button type="button" class="nav-link active py-1 px-2" data-asistente-tab="chat" role="tab" aria-selected="true">
+                        Chat
                     </button>
-                    <p id="asistente-libreria-estado" class="small text-body-secondary mb-0" role="status"></p>
-                }
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button type="button" class="nav-link py-1 px-2" data-asistente-tab="quiz" role="tab" aria-selected="false">
+                        Quiz
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button type="button" class="nav-link py-1 px-2" data-asistente-tab="cita" role="tab" aria-selected="false">
+                        A ciegas
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card-body p-3 bg-white">
+            <div id="asistente-alerta-usuario" class="alert alert-info py-2 px-2 small mb-2 d-none"></div>
+
+            <!-- TAB 1: CHAT -->
+            <div data-asistente-pane="chat">
+                <div id="ia-chat-log" class="asistente-chat-log mb-2" aria-live="polite">
+                    <div class="asistente-msg asistente-msg-bot">
+                        Hola, dime qué te provoca leer o consúltame cualquier duda sobre títulos, precios o alquileres.
+                    </div>
+                </div>
+
+                <div id="ia-sugerencias" class="d-flex flex-wrap gap-1 mb-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill extra-small" data-ia-prompt="¿Qué libro de terror barato me recomiendas para alquilar?">
+                        Terror barato
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill extra-small" data-ia-prompt="¿Cómo paso un alquiler a compra con descuento?">
+                        Alquiler a compra
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill extra-small" data-ia-prompt="Recomiéndame algo corto para leer este fin de semana">
+                        Algo corto
+                    </button>
+                </div>
+
+                <form id="ia-chat-form" class="input-group input-group-sm" autocomplete="off">
+                    <input id="ia-chat-input" type="text" class="form-control" maxlength="500"
+                           placeholder="Pregunta por un libro, género o duda..."
+                           aria-label="Escribe tu pregunta" required />
+                    <button id="ia-chat-send" type="submit" class="btn btn-brand px-3">
+                        Enviar
+                    </button>
+                </form>
+
+                <div class="d-flex justify-content-between align-items-center border-top pt-2 mt-2">
+                    <a asp-controller="Asistente" asp-action="Ayuda" class="btn btn-link btn-sm text-decoration-none px-0 extra-small">
+                        Guía de uso
+                    </a>
+                    <a asp-controller="Perfil" asp-action="Index" asp-route-seccion="Gustos" class="btn btn-link btn-sm text-decoration-none px-0 extra-small">
+                        Mis gustos <i class="bi bi-arrow-right-short"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- TAB 2: QUIZ -->
+            <div data-asistente-pane="quiz" class="d-none">
+                <div id="asistente-chat-log" class="asistente-chat-log mb-2" aria-live="polite"></div>
+                <div id="asistente-chat-opciones" class="d-flex flex-wrap gap-1 mb-2"></div>
+                <div class="d-flex justify-content-between align-items-center border-top pt-2 mt-2">
+                    <button type="button" id="asistente-quiz-reiniciar" class="btn btn-link btn-sm text-decoration-none px-0">
+                        <i class="bi bi-arrow-counterclockwise"></i> Reiniciar
+                    </button>
+                    <a asp-controller="Perfil" asp-action="Index" asp-route-seccion="Gustos" class="btn btn-link btn-sm text-decoration-none px-0">
+                        Mis gustos <i class="bi bi-arrow-right-short"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- TAB 3: A CIEGAS -->
+            <div data-asistente-pane="cita" class="d-none">
+                <p class="small text-muted mb-2">
+                    Elige un ambiente y destapa un libro solo por sus pistas.
+                </p>
+                <div class="d-flex flex-wrap gap-1 mb-3" id="cita-animos">
+                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" data-cita-animo="">Sorpresa</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" data-cita-animo="aventura">Aventura</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" data-cita-animo="suspenso">Suspenso</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" data-cita-animo="reflexion">Reflexión</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" data-cita-animo="emocional">Emoción</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" data-cita-animo="aprender">Aprender</button>
+                </div>
+                <div id="cita-contenedor"></div>
             </div>
         </div>
     </section>
 </details>
 
-@if (chatConfigurado)
-{
-    <script src="~/js/ayuda-watson.js" asp-append-version="true" defer></script>
-}
+<script src="~/js/asistente-guiado.js" asp-append-version="true" defer></script>
