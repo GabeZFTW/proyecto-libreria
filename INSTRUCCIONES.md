@@ -17,7 +17,7 @@ Este paquete contiene el código fuente y las portadas del proyecto de librería
 2. Abre `ProyectoLibreria.slnx` con Visual Studio compatible con .NET 10, o abre `ProyectoLibreria/ProyectoLibreria.csproj`.
 3. Comprueba que tienes instalados .NET SDK 10 y MySQL Server, y que puedes conectarte a la base `LibreriaDb`. Si partes de una instalación vacía, usa el script inicial únicamente en una instancia de prueba sin una base `LibreriaDb` que quieras conservar.
 4. Ejecuta **Restaurar paquetes NuGet**. Desde la terminal también puedes comprobar la compilación con `dotnet build ProyectoLibreria.slnx -c Release`.
-5. Confirma que aplicaste las migraciones 001, 002 y 003 antes de ejecutar la aplicación.
+5. En MySQL Workbench selecciona LibreriaDb y aplica en orden las migraciones pendientes de la carpeta Migraciones. Son necesarias 001, 002, 003 y 005. La 004 amplía las sinopsis cortas y es opcional. La 005 crea la tabla PerfilLecturaLibros para el chat y las recomendaciones. Revisa los datos de ejemplo antes de aplicarla si ya personalizaste las pistas.
 
 ## 3. Configurar MySQL (NUEVO, OBLIGATORIO)
 
@@ -42,6 +42,16 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;
 Los secretos se guardan fuera de la carpeta del proyecto. Si tu conexión original tenía ajustes especiales (puerto, SSL, etc.), inclúyelos también. Considera **cambiar la contraseña de MySQL** si la carpeta original se compartió con otras personas.
 
 > Importante: User Secrets se carga automáticamente en entorno `Development`. Para un servidor publicado configura la variable de entorno `ConnectionStrings__DefaultConnection` y despliega HTTPS.
+
+### Configurar Google Gemini (opcional)
+
+Desde la carpeta ProyectoLibreria, donde está el archivo .csproj, guarda tu propia clave en User Secrets para desarrollo:
+
+```powershell
+dotnet user-secrets set "Gemini:ApiKey" "TU_CLAVE_DE_GEMINI"
+```
+
+También puedes definir la variable de entorno Gemini__ApiKey. No guardes claves en el repositorio. Sin clave, Librero usa el catálogo y las respuestas locales. Para una instalación nueva sigue las instrucciones de este archivo en lugar de las guías históricas de Watson.
 
 ## 4. Ejecutar
 
@@ -68,4 +78,4 @@ Consulta `PRUEBAS_MANUALES.md` para la matriz detallada.
 - Al editar un libro, la portada antigua se conserva si no se sube otra imagen ni se introduce una URL nueva.
 - Las imágenes nuevas admiten JPG, PNG y WebP válidos de hasta 5 MB; las URL externas deben empezar por `https://`.
 - No hay pagos en línea ni emisión de boletas SUNAT. No usar como comercio real sin seguridad adicional, respaldo, cumplimiento legal y pruebas en entorno de producción.
-- El menú **Asistente** ofrece búsqueda, guía y recomendaciones. **Abrir chat** aparece después de configurar la integración web de IBM. Consulta [la guía de configuración de watsonx Assistant](Watson/CONFIGURACION_PASO_A_PASO.md).
+- El botón **Librero** ofrece Chat, Quiz y A ciegas. Prueba una consulta de disponibilidad por título y una recomendación abierta con Gemini.

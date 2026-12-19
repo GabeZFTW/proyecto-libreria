@@ -101,6 +101,10 @@ public sealed class GeminiAsistenteService(
             .OrderBy(l => l.Titulo)
             .ToListAsync(ct);
 
+        // Las existencias y precios de un título se resuelven antes de invocar a Gemini.
+        var consulta = ConsultarTitulo(textoPregunta, libros);
+        if (consulta is not null) return consulta;
+
         var perfiles = await db.PerfilLecturaLibros.AsNoTracking()
             .ToDictionaryAsync(p => p.LibroId, ct);
 
@@ -336,6 +340,69 @@ public sealed class GeminiAsistenteService(
         return resultados;
     }
 
+    private static string ClaveTitulo(string texto) =>
+        Regex.Replace(Normalizar(texto), @"[^\p{L}\p{Nd}]+", " ").Trim();
+
+    private static RespuestaIaDto? ConsultarTitulo(string pregunta, List<Models.Libro> libros)
+    {
+        var q = ClaveTitulo(pregunta);
+        var citado = Regex.Match(pregunta, "[«“\"]([^»”\"]+)[»”\"]");
+        var clave = citado.Success ? ClaveTitulo(citado.Groups[1].Value) : q;
+        var disponibilidad = Regex.IsMatch(q,
+            @"\b(disponibles?|disponibilidad|agotad[oa]s?|stock|existencias?|ejemplares?|hay|tienen|tienes|quedan?|precios?|cuesta|vale|comprar|alquilar|rentar|conseguir|busco|busca|quiero|necesito)\b");
+        if (Regex.IsMatch(q, @"\b(similares?|parecidos?|sinopsis|resumen|trata|recomienda\w*|escribio)\b") ||
+            (!disponibilidad && Regex.IsMatch(q, @"\bautor\b")))
+            return null;
+
+        bool Coincide(string titulo) => titulo.Length > 0 && (clave == titulo ||
+            (!citado.Success && $" {q} ".Contains($" {titulo} ", StringComparison.Ordinal)));
+        var coincidencias = libros.Select(l =>
+        {
+            var titulo = ClaveTitulo(l.Titulo);
+            // Permitir «Dune» para «Dune (Nueva edición)» sin perder la edición en la ficha.
+            var parentesis = l.Titulo.IndexOf('(');
+            if (parentesis > 0 && !Coincide(titulo))
+                titulo = ClaveTitulo(l.Titulo[..parentesis]);
+            return (Libro: l, Titulo: titulo);
+        }).Where(x => Coincide(x.Titulo)).OrderByDescending(x => x.Titulo.Length).ToList();
+        if (coincidencias.Count == 0)
+            return citado.Success && disponibilidad
+                ? new("No encontré ese título en el catálogo. ¿Puedes confirmar el nombre o el autor?", false, "catalogo", [])
+                : null;
+
+        var principal = coincidencias[0];
+        if (!disponibilidad && q != principal.Titulo && !citado.Success) return null;
+        var opciones = coincidencias.Where(x => x.Titulo == principal.Titulo ||
+            !$" {principal.Titulo} ".Contains($" {x.Titulo} ", StringComparison.Ordinal))
+            .Select(x => x.Libro).ToList();
+        if (opciones.Count > 1)
+            return new("Encontré varias coincidencias. Abre la ficha del libro que buscas para consultar sus ejemplares.",
+                false, "catalogo", opciones.Select(MapearLibro).ToList());
+        return Disponibilidad(principal.Libro, libros);
+    }
+
+    private static RespuestaIaDto Disponibilidad(Models.Libro libro, List<Models.Libro> libros)
+    {
+        var tarjetas = new List<LibroMencionadoDto> { MapearLibro(libro) };
+        if (libro.Stock > 0)
+        {
+            var cantidad = libro.Stock == 1 ? "1 ejemplar" : $"{libro.Stock} ejemplares";
+            return new(FormattableString.Invariant($"«{libro.Titulo}» está disponible. Hay {cantidad}. Compra por S/ {libro.PrecioCompra:F2} o alquiler por 30 días por S/ {libro.PrecioRenta:F2}."),
+                false, "catalogo", tarjetas);
+        }
+
+        var mensaje = $"«{libro.Titulo}» está agotado. Inicia sesión, abre su ficha y elige compra o alquiler en «Avísame cuando esté disponible». Recibirás el aviso en Mi perfil.";
+        var similares = libros.Where(l => l.Id != libro.Id && l.Stock > 0 &&
+                ((libro.CategoriaId.HasValue && l.CategoriaId == libro.CategoriaId) || l.Autor == libro.Autor))
+            .OrderByDescending(l => l.Autor == libro.Autor).ThenBy(l => l.Id).Take(2).ToList();
+        if (similares.Count > 0)
+        {
+            mensaje += "\nTambién puedes leer " + string.Join(" o ", similares.Select(l => $"«{l.Titulo}»")) + ".";
+            tarjetas.AddRange(similares.Select(MapearLibro));
+        }
+        return new(mensaje, false, "catalogo", tarjetas);
+    }
+
     private static RespuestaIaDto ConstruirRespaldoLocal(
         string pregunta,
         List<Models.Libro> libros,
@@ -368,8 +435,9 @@ public sealed class GeminiAsistenteService(
         if (tokens.Any(t => t is "gratis" or "gratuito" or "gratuita"))
         {
             var masBaratos = libros.Where(l => l.Stock > 0).OrderBy(l => l.PrecioRenta).Take(2).ToList();
+            if (masBaratos.Count == 0) return new("No hay ejemplares disponibles en este momento.", false, origen, []);
             return new RespuestaIaDto(
-                $"Por ahora no tenemos títulos gratuitos, pero puedes alquilar por 30 días desde S/ {masBaratos.FirstOrDefault()?.PrecioRenta ?? 8m:F2}. Aquí te dejo los más accesibles:",
+                $"Por ahora no tenemos títulos gratuitos, pero puedes alquilar por 30 días desde S/ {masBaratos[0].PrecioRenta:F2}. Aquí te dejo los más accesibles:",
                 false, origen, masBaratos.Select(MapearLibro).ToList());
         }
 
@@ -390,8 +458,9 @@ public sealed class GeminiAsistenteService(
         decimal? presupuesto = ExtraerPresupuesto(q);
 
         var disponibles = libros.Where(l => l.Stock > 0).ToList();
-        var minCompra = disponibles.Count > 0 ? disponibles.Min(l => l.PrecioCompra) : 30m;
-        var minRenta = disponibles.Count > 0 ? disponibles.Min(l => l.PrecioRenta) : 8m;
+        if (disponibles.Count == 0) return new("No hay ejemplares disponibles en este momento.", false, origen, []);
+        var minCompra = disponibles.Min(l => l.PrecioCompra);
+        var minRenta = disponibles.Min(l => l.PrecioRenta);
 
         if (presupuesto.HasValue && pideCompra && !pideAlquiler && presupuesto.Value < minCompra)
         {
@@ -435,7 +504,7 @@ public sealed class GeminiAsistenteService(
                 (perf.Extension == "corta" || perf.Ritmo == "agil"))
                 puntaje += 5;
 
-            if (resenas.TryGetValue(l.Id, out var r) && r.Promedio >= 4.0)
+            if (puntaje > 0 && resenas.TryGetValue(l.Id, out var r) && r.Promedio >= 4.0)
                 puntaje += 2;
 
             return (Libro: l, Puntaje: puntaje);
@@ -451,15 +520,8 @@ public sealed class GeminiAsistenteService(
         if (candidatos.Count > 0)
         {
             var primero = candidatos[0];
-            if (primero.Stock == 0 && candidatos.Count == 1)
-            {
-                var alternativa = disponibles.FirstOrDefault(l => l.CategoriaId == primero.CategoriaId)
-                    ?? disponibles.FirstOrDefault();
-                var lista = alternativa is not null ? new List<Models.Libro> { primero, alternativa } : candidatos;
-                return new RespuestaIaDto(
-                    $"«{primero.Titulo}» está agotado por el momento, pero puedes activar el aviso de disponibilidad en su ficha. Mientras tanto, te sugiero darle un vistazo a esta alternativa disponible:",
-                    false, origen, lista.Select(MapearLibro).ToList());
-            }
+            if (primero.Stock <= 0 && candidatos.Count == 1)
+                return Disponibilidad(primero, libros);
 
             var listaTxt = string.Join("\n", candidatos.Select(l =>
                 $"- {l.Titulo} ({l.Autor}) · Alquiler S/ {l.PrecioRenta:F2} · Compra S/ {l.PrecioCompra:F2}" +

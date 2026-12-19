@@ -4,7 +4,7 @@
         <span class="lf-librero-label">Librero</span>
     </summary>
 
-    <section class="asistente-libreria-panel card position-absolute bottom-100 end-0 mb-2 overflow-hidden"
+    <section class="asistente-libreria-panel card position-absolute bottom-100 end-0 mb-2 overflow-auto"
              aria-labelledby="asistente-libreria-titulo">
         <div class="d-none" id="asistente-csrf-holder">@Html.AntiForgeryToken()</div>
 
@@ -64,6 +64,7 @@
                     </button>
                 </div>
 
+                <p class="small text-muted mb-1">Librero usa el catálogo y Google Gemini. Puede compartir datos de tu cuenta. <a asp-controller="Home" asp-action="Privacy">Privacidad</a></p>
                 <form id="ia-chat-form" class="input-group input-group-sm" autocomplete="off">
                     <input id="ia-chat-input" type="text" class="form-control" maxlength="500"
                            placeholder="Pregunta por un libro, género o duda..."
